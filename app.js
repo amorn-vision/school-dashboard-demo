@@ -77,7 +77,7 @@ function drawSolar(hNow){
 }
 
 /* ---------- NETWORK ---------- */
-const NF=[{id:1,n:'ชั้น 1',rooms:['ห้อง ผอ./ธุรการ','ห้องประชุม','ห้องสมุด','ห้อง 1/1–1/2']},{id:2,n:'ชั้น 2',rooms:['ห้อง 2/1–2/2','ห้อง 2/3–2/4','ห้องวิทยาศาสตร์','ห้องพักครู']},{id:3,n:'ชั้น 3',rooms:['ห้อง 3/1–3/2','ห้องคอมพิวเตอร์','ห้อง 3/3–3/4','ห้องภาษา']},{id:4,n:'ชั้น 4',rooms:['ห้อง 4/1–4/2','ห้องดนตรี','ห้องศิลปะ','ห้อง 4/3–4/4']},{id:5,n:'โรงอาหาร',rooms:['โรงอาหาร โซน A','โรงอาหาร โซน B','ลานกิจกรรม']}];
+const NF=[{id:1,n:'ชั้น 1',rooms:['ห้องธุรการ/การเงิน','ห้องประชุม','ห้องสมุด','ห้อง 1/1–1/2']},{id:2,n:'ชั้น 2',rooms:['ห้อง 2/1–2/2','ห้อง 2/3–2/4','ห้องวิทยาศาสตร์','ห้อง ผอ./พักครู']},{id:3,n:'ชั้น 3',rooms:['ห้อง 3/1–3/2','ห้องคอมพิวเตอร์','ห้อง 3/3–3/4','ห้องภาษา']},{id:4,n:'ชั้น 4',rooms:['ห้อง 4/1–4/2','ห้องดนตรี','ห้องศิลปะ','ห้อง 4/3–4/4']},{id:5,n:'โรงอาหาร',rooms:['โรงอาหาร โซน A','โรงอาหาร โซน B','ลานกิจกรรม']}];
 const APS=[];NF.forEach(f=>f.rooms.forEach((r,i)=>{const code=f.id===5?'CN':f.id+'F';APS.push({f:f.id,name:`AP-${code}-0${i+1}`,loc:r,c:f.id===5?RI(18,40):RI(9,34),mb:R(8,60),off:false})}));
 APS.find(a=>a.name==='AP-3F-02').off=true; APS.find(a=>a.name==='AP-3F-02').c=0;
 const hi=APS.find(a=>a.name==='AP-1F-03'); hi.c=46;
@@ -136,30 +136,42 @@ const CAMS=[
  {id:'CAM-602',n:'ลานจอดรถ',z:'out',img:'parking'},
  {id:'CAM-603',n:'ประตูหลัง',z:'out',img:'gate',flip:1,off:1}
 ];
+(function(){
+  const FE=[[105,'ห้อง 1/2','f1',.8],[106,'ห้อง 1/3','f1',.7],[107,'ห้องพยาบาล','f1',.12],[108,'ห้องประชุม','f1',.25],[109,'ศูนย์การเรียนรู้','f1',.35],
+   [205,'ห้อง 2/3','f2',.9],[206,'ห้อง 2/4','f2',.75],[207,'ห้อง 2/5','f2',.6],[208,'ห้อง ผอ.','f2',.08],[209,'ห้องพักครู','f2',.3],[210,'ห้องวิทยาศาสตร์ 2','f2',.5],
+   [304,'ห้อง 3/2','f3',.85],[305,'ห้อง 3/3','f3',.7],[306,'ห้อง 3/4','f3',.65],[307,'ห้อง 3/5','f3',.55],[308,'ห้องภาษา','f3',.45],[309,'ห้อง Maker','f3',.3],[310,'ห้องคอมพิวเตอร์ 2','f3',.5],
+   [404,'ห้อง 4/2','f4',.85],[405,'ห้อง 4/3','f4',.7],[406,'ห้อง 4/4','f4',.6],[407,'ห้องศิลปะ','f4',.4],[408,'ห้องประชุมใหญ่','f4',.15],[409,'ห้องนาฏศิลป์','f4',.3],
+   [503,'ห้องครัวโรงอาหาร','cn',.2]];
+  FE.forEach(([n,name,z,keep],i)=>CAMS.push({id:'CAM-'+n,n:name,z,fe:(i%7)+1,keep}));
+  CAMS.push({id:'CAM-110',n:'บันได A',z:'f1',img:'corridor',flip:1,zoom:1.4,cx:.6,cy:.55},{id:'CAM-111',n:'ทางเดิน ชั้น 1 ปีกขวา',z:'f1',img:'corridor',flip:1,zoom:1.2,cx:.4,cy:.6},
+   {id:'CAM-212',n:'บันได B',z:'f2',img:'corridor',zoom:1.5,cx:.55,cy:.55},{id:'CAM-411',n:'ทางเดิน ชั้น 4 ปีกขวา',z:'f4',img:'corridor',flip:1,zoom:1.25,cx:.45,cy:.6},{id:'CAM-504',n:'ประตูโรงอาหาร',z:'cn',img:'entrance',flip:1});
+  const zo={f1:1,f2:2,f3:3,f4:4,cn:5,out:6};CAMS.sort((p,q)=>zo[p.z]-zo[q.z]||p.id.localeCompare(q.id));
+})();
 const ZONES=[{id:'all',n:'ทั้งหมด'},{id:'f1',n:'อาคาร 1 ชั้น 1'},{id:'f2',n:'อาคาร 1 ชั้น 2'},{id:'f3',n:'อาคาร 1 ชั้น 3'},{id:'f4',n:'อาคาร 1 ชั้น 4'},{id:'cn',n:'โรงอาหาร'},{id:'out',n:'ประตูหน้า / ภายนอก'}];
 const hid={}; // img -> Set of hidden person indices
 const detFor=def=>{const base=window.DET[def.img]||[];return base.map(b=>def.flip?[b[0],+(1-b[1]-b[3]).toFixed(3),b[2],b[3],b[4],b[5]]:b)};
 const FEZ=[['A',.219,0,.5,.5],['B',.5,0,.781,.5],['C',.219,.5,.5,1],['D',.5,.5,.781,1]];
 const ZDEF={'CAM-102':[['ชั้นหนังสือ',0,0,.5,1],['โต๊ะอ่านหนังสือ',.5,0,1,1]],'CAM-501':[['A',0,0,.5,.5],['B',.5,0,1,.5],['C',0,.5,.5,1],['D',.5,.5,1,1]],'CAM-502':[['ฝั่งซ้าย',0,0,.5,1],['ฝั่งขวา',.5,0,1,1]],'CAM-101':[['ทางเดิน',0,0,1,1]],'CAM-103':[['หน้าประตู',0,0,1,1]],'CAM-601':[['ประตู',.3,.3,.75,.9],['ถนน',0,.4,.3,1]]};
-const THR0=(c)=>c.fe?(c.id==='CAM-301'?{min:5,max:24,zmax:6}:{min:5,max:32,zmax:12}):c.id==='CAM-102'?{min:2,max:40,zmax:20}:c.id==='CAM-501'?{min:0,max:150,zmax:70}:c.id.match(/^CAM-(101|203|303|403)$/)?{min:0,max:12,zmax:12}:{min:0,max:30,zmax:30};
+const THR0=(c)=>c.fe?(c.id==='CAM-301'?{min:5,max:24,zmax:6}:{min:(c.keep||1)>=.5?5:0,max:32,zmax:12}):c.id==='CAM-102'?{min:2,max:40,zmax:20}:c.id==='CAM-501'?{min:0,max:150,zmax:70}:c.id.match(/^CAM-(101|203|303|403)$/)?{min:0,max:12,zmax:12}:{min:0,max:30,zmax:30};
 let THR={};try{THR=JSON.parse(localStorage.getItem('sd-thr-v1')||'{}')}catch(e){}
 const thrOf=c=>Object.assign(THR0(c),THR[c.id]||{});
 const hasPC=c=>c.z!=='out'||c.id==='CAM-601';
 function zonesOf(c){return c.fe?FEZ:(ZDEF[c.id]||null)}
+const keepOK=(c,i)=>!c.keep||c.keep>=1||(((i+1)*2654435761+(+c.id.slice(4))*40503)>>>0)%100<c.keep*100;
 function computeGeo(c){
   if(c.fe){c.mode=c.mode||'fish';c.img='fe'+c.fe+'_'+c.mode;c.zoom=1;c.cx=.5;c.cy=.5}
   c.zoom=c.zoom||1;c.cx=c.cx||.5;c.cy=c.cy||.5;const hz=.5/c.zoom;c.cx=clamp(c.cx,hz,1-hz);c.cy=clamp(c.cy,hz,1-hz);
   const x0=c.cx-hz,y0=c.cy-hz;c.geo=[];
   detFor(c).forEach((b,i)=>{const [t,x,y,w,h,s]=b;const X1=(x-x0)*c.zoom,Y1=(y-y0)*c.zoom,X2=X1+w*c.zoom,Y2=Y1+h*c.zoom;
     const cx1=clamp(X1,0,1),cy1=clamp(Y1,0,1),cx2=clamp(X2,0,1),cy2=clamp(Y2,0,1);const a=(cx2-cx1)*(cy2-cy1),A=(X2-X1)*(Y2-Y1);
-    if(A>0&&a/A>.6)c.geo.push({i,t,x:cx1,y:cy1,w:cx2-cx1,h:cy2-cy1,s});});
+    if(A>0&&a/A>.6&&keepOK(c,i))c.geo.push({i,t,x:cx1,y:cy1,w:cx2-cx1,h:cy2-cy1,s});});
   c.key=c.img+(c.flip?'_f':'');hid[c.key]=hid[c.key]||new Set();
-  if(c.fe){c.cntKey='fe'+c.fe+'_fish';hid[c.cntKey]=hid[c.cntKey]||new Set();if(!c.fishGeo){c.fishGeo=(window.DET[c.cntKey]||[]).map((b,i)=>i)}}
+  if(c.fe){c.cntKey='fe'+c.fe+'_fish';hid[c.cntKey]=hid[c.cntKey]||new Set();if(!c.fishGeo){c.fishGeo=(window.DET[c.cntKey]||[]).map((b,i)=>i).filter(i=>keepOK(c,i))}}
 }
 CAMS.forEach(computeGeo);
 const camCount=c=>c.off?0:c.fe?c.fishGeo.filter(i=>!hid[c.cntKey].has(i)).length:c.geo.filter(b=>b.t==='p'&&!hid[c.key].has(b.i)).length;
 function zoneCounts(c){const zs=zonesOf(c);if(!zs||c.off)return null;
-  const src=c.fe?(window.DET[c.cntKey]||[]).map((b,i)=>({t:b[0],x:b[1],y:b[2],w:b[3],h:b[4],i})).filter(b=>!hid[c.cntKey].has(b.i)):c.geo.filter(b=>!hid[c.key].has(b.i));
+  const src=c.fe?(window.DET[c.cntKey]||[]).map((b,i)=>({t:b[0],x:b[1],y:b[2],w:b[3],h:b[4],i})).filter(b=>keepOK(c,b.i)&&!hid[c.cntKey].has(b.i)):c.geo.filter(b=>!hid[c.key].has(b.i));
   return zs.slice(0,4).map(z=>src.filter(b=>b.t==='p'&&b.x+b.w/2>=z[1]&&b.x+b.w/2<z[3]&&b.y+b.h/2>=z[2]&&b.y+b.h/2<z[4]).length)}
 function roomSt(c){const n=camCount(c),t=thrOf(c);return {n,t,st:n>t.max?'hi':n<t.min?'lo':'ok'}}
 const camVeh=c=>c.off?0:c.geo.filter(b=>b.t==='v').length;
@@ -182,7 +194,7 @@ function buildCam(el,c,small,W,H){
   el._zones=[];
   if(!small&&!c.off&&zonesOf(c)&&(!c.fe||c.mode==='fish')&&zonesOf(c).length>1)zonesOf(c).slice(0,4).forEach(z=>{const d=mk('zone','<b></b>');if(z[2]>=.5)d.classList.add('lo');d.style.cssText=`left:${z[1]*100}%;top:${z[2]*100}%;width:${(z[3]-z[1])*100}%;height:${(z[4]-z[2])*100}%`;d._n=z[0];el._zones.push(d)});
   if(!small&&!c.off){el._warn=mk('warn');el._warn.style.display='none'}
-  mk('ov tl','<span class="rec" '+(c.off?'style="background:#777;animation:none"':'')+'></span><b style="'+f+'">'+c.id+'</b>'+(small?(c.fe?' 360°':''):' · '+c.n+(c.fe?' · 360° Fisheye':''))).style.cssText+=f;
+  mk('ov tl','<span class="rec" '+(c.off?'style="background:#777;animation:none"':'')+'></span><b style="'+f+'">'+c.id+'</b>'+(small?(c.fe?' 360°':' 180°'):' · '+c.n+(c.fe?' · 360° Fisheye':' · 180°'))).style.cssText+=f;
   if(!c.off){const t=mk('ov bl ts');t.style.cssText+=small?'font-size:8.5px':'font-size:13px';t.textContent=dateISO()+' '+hms(simH());}
   const cnt=mk('cnt');cnt.dataset.c='1';if(!c.off){} else cnt.style.display='none';
   el._cam=c;updCam(el);
@@ -272,8 +284,8 @@ function cctvTick(){
 
 /* ---------- FIRE ---------- */
 const FL={
- 1:{top:['ห้อง ผอ.','ธุรการ','ห้องประชุม','ห้องพยาบาล'],bot:['ห้องสมุด','ห้อง 1/1','ห้อง 1/2','สหกรณ์']},
- 2:{top:['ห้อง 2/1','ห้อง 2/2','ห้อง 2/3','ห้องวิทยาศาสตร์'],bot:['ห้องพักครู','ห้อง 2/4','ห้อง 2/5','ห้องเก็บของ']},
+ 1:{top:['ห้องธุรการ','การเงิน','ห้องประชุม','ห้องพยาบาล'],bot:['ห้องสมุด','ห้อง 1/1','ห้อง 1/2','สหกรณ์']},
+ 2:{top:['ห้อง 2/1','ห้อง 2/2','ห้อง 2/3','ห้องวิทยาศาสตร์'],bot:['ห้อง ผอ.','ห้อง 2/4','ห้อง 2/5','ห้องพักครู']},
  3:{top:['ห้อง 3/1','ห้อง 3/2','ห้อง 3/3','ห้องคอมพิวเตอร์'],bot:['ห้องภาษา','ห้อง 3/4','ห้อง 3/5','ห้อง Maker']},
  4:{top:['ห้อง 4/1','ห้อง 4/2','ห้องดนตรี','ห้องศิลปะ'],bot:['ห้องประชุมใหญ่','ห้อง 4/3','ห้อง 4/4','ห้องนาฏศิลป์']}
 };
