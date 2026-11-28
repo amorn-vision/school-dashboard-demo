@@ -77,10 +77,15 @@ function drawSolar(hNow){
 }
 
 /* ---------- NETWORK ---------- */
-const NF=[{id:1,n:'ชั้น 1',rooms:['ห้องธุรการ/การเงิน','ห้องประชุม','ห้องสมุด','ห้อง 1/1–1/2']},{id:2,n:'ชั้น 2',rooms:['ห้อง 2/1–2/2','ห้อง 2/3–2/4','ห้องวิทยาศาสตร์','ห้อง ผอ./พักครู']},{id:3,n:'ชั้น 3',rooms:['ห้อง 3/1–3/2','ห้องคอมพิวเตอร์','ห้อง 3/3–3/4','ห้องภาษา']},{id:4,n:'ชั้น 4',rooms:['ห้อง 4/1–4/2','ห้องดนตรี','ห้องศิลปะ','ห้อง 4/3–4/4']},{id:5,n:'โรงอาหาร',rooms:['โรงอาหาร โซน A','โรงอาหาร โซน B','ลานกิจกรรม']}];
-const APS=[];NF.forEach(f=>f.rooms.forEach((r,i)=>{const code=f.id===5?'CN':f.id+'F';APS.push({f:f.id,name:`AP-${code}-0${i+1}`,loc:r,c:f.id===5?RI(18,40):RI(9,34),mb:R(8,60),off:false})}));
-APS.find(a=>a.name==='AP-3F-02').off=true; APS.find(a=>a.name==='AP-3F-02').c=0;
-const hi=APS.find(a=>a.name==='AP-1F-03'); hi.c=46;
+const NF=[
+ {id:1,n:'ชั้น 1',rooms:['โรงอาหาร โซนตะวันตก','โรงอาหาร โซนกลาง','โรงอาหาร โซนตะวันออก','ห้องครัว','ทางเดินด้านหลังโรงอาหาร']},
+ {id:2,n:'ชั้น 2',rooms:['ห้อง ผอ+ธุรการ+เกียรติยศ','ห้องเรียน ป.4–ป.5','ห้องเรียน ป.6–ม.1','กลุ่มบริหารทั่วไป/งบประมาณ','กลุ่มบริหารบุคคล/วิชาการ']},
+ {id:3,n:'ชั้น 3',rooms:['ห้องเรียน ม.6–ม.5','ห้องเรียน ม.4–ม.3','ห้องเรียน ม.2 / คู่ขนาน ม.4','คู่ขนาน ม.5–ม.6','ห้องสมุดดิจิทัล']},
+ {id:4,n:'ชั้น 4',rooms:['ห้องเรียนฟิสิกส์','ห้องเรียนเคมี–ชีวะ','ห้องรับรองแขก / PANTRY','ห้องประชุม','ระเบียงทางเดิน']}
+];
+const APS=[];NF.forEach(f=>f.rooms.forEach((r,i)=>{const code=f.id+'F';APS.push({f:f.id,name:`AP-${code}-0${i+1}`,loc:r,c:f.id===1?RI(22,44):RI(8,32),mb:R(8,60),off:false})}));
+const hi=APS.find(a=>a.loc==='โรงอาหาร โซนกลาง');hi.c=48;
+const apOff=APS.find(a=>a.loc==='ห้องสมุดดิจิทัล');apOff.off=true;apOff.c=0;
 let netFloor=1;const NH=Array.from({length:60},(_,i)=>({d:430+60*Math.sin(i/6)+R(-25,25),u:75+10*Math.sin(i/5)+R(-8,8)}));
 const EXTRA_DEV=88;
 function netTick(){
@@ -116,48 +121,78 @@ function renderAps(){
 
 /* ---------- CCTV ---------- */
 const CAMS=[
- {id:'CAM-101',n:'ทางเดิน ชั้น 1',z:'f1',img:'corridor'},
- {id:'CAM-102',n:'ห้องสมุด',z:'f1',img:'library'},
- {id:'CAM-103',n:'ทางเข้าอาคาร 1',z:'f1',img:'entrance'},
- {id:'CAM-104',n:'ห้อง 1/1',z:'f1',fe:1},
- {id:'CAM-201',n:'ห้อง 2/1',z:'f2',fe:2},
- {id:'CAM-202',n:'ห้อง 2/2',z:'f2',fe:3},
- {id:'CAM-203',n:'ทางเดิน ชั้น 2',z:'f2',img:'corridor',flip:1},
- {id:'CAM-204',n:'ห้องวิทยาศาสตร์',z:'f2',fe:4},
- {id:'CAM-301',n:'ห้อง 3/1',z:'f3',fe:5},
- {id:'CAM-302',n:'ห้องคอมพิวเตอร์',z:'f3',fe:1,off:1},
- {id:'CAM-303',n:'ทางเดิน ชั้น 3',z:'f3',img:'corridor',zoom:1.3,cx:.4,cy:.62},
- {id:'CAM-401',n:'ห้อง 4/1',z:'f4',fe:6},
- {id:'CAM-402',n:'ห้องดนตรี',z:'f4',fe:7},
- {id:'CAM-403',n:'ทางเดิน ชั้น 4',z:'f4',img:'corridor',zoom:1.15,cx:.55,cy:.55},
- {id:'CAM-501',n:'โรงอาหาร มุม A',z:'cn',img:'canteen'},
- {id:'CAM-502',n:'โรงอาหาร มุม B (เสริม)',z:'cn',img:'canteen',zoom:1.7,cx:.28,cy:.7,dup:1},
- {id:'CAM-601',n:'ประตูหน้า',z:'out',img:'gate'},
- {id:'CAM-602',n:'ลานจอดรถ',z:'out',img:'parking'},
- {id:'CAM-603',n:'ประตูหลัง',z:'out',img:'gate',flip:1,off:1}
+ {id:'C01',n:'โรงอาหาร 960 ที่นั่ง (ผนังด้านกริด 1)',z:'f1',kind:'180',img:'canteen',zoom:1.2,cx:0.15,cy:0.5,role:'canteen180',area:863.7},
+ {id:'C02',n:'โรงอาหาร 960 ที่นั่ง',z:'f1',kind:'360',img:'canteen',zoom:1.05,cx:0.28,cy:0.55,roomKey:'canteen',keep:0.85,role:'canteen',zdef:'canteen4',area:863.7},
+ {id:'C03',n:'ห้องครัว',z:'f1',kind:'360',img:'canteen',zoom:1.85,cx:0.72,cy:0.22,keep:0.12,role:'kitchen',area:78.8},
+ {id:'C04',n:'โรงอาหาร 960 ที่นั่ง',z:'f1',kind:'360',img:'canteen',zoom:1.35,cx:0.42,cy:0.62,roomKey:'canteen',keep:0.85,role:'canteen',zdef:'canteen4',area:863.7},
+ {id:'C05',n:'โรงอาหาร 960 ที่นั่ง',z:'f1',kind:'180',img:'canteen',zoom:1.3,cx:0.85,cy:0.55,flip:1,role:'canteen180',area:863.7},
+ {id:'C06',n:'โรงอาหาร 960 ที่นั่ง',z:'f1',kind:'360',img:'canteen',zoom:1.25,cx:0.58,cy:0.48,roomKey:'canteen',keep:0.85,role:'canteen',zdef:'canteen4',area:863.7},
+ {id:'C07',n:'ทางเดินภายในอาคาร (ด้านหลังโรงอาหาร)',z:'f1',kind:'180',img:'corridor',zoom:1.2,cx:0.4,cy:0.55,role:'corr180',area:314.6},
+ {id:'C08',n:'ห้องเก็บของ / โถงบันไดด้านซ้าย',z:'f1',kind:'360',img:'corridor',zoom:1.5,cx:0.35,cy:0.55,keep:0.08,role:'store',area:47.7},
+ {id:'C09',n:'โรงอาหาร 960 ที่นั่ง',z:'f1',kind:'180',img:'canteen',zoom:1.15,cx:0.5,cy:0.7,role:'canteen180',area:863.7},
+ {id:'C10',n:'โรงอาหาร 960 ที่นั่ง',z:'f1',kind:'180',img:'canteen',zoom:1.4,cx:0.35,cy:0.4,role:'canteen180',area:863.7},
+ {id:'C11',n:'โรงอาหาร 960 ที่นั่ง',z:'f1',kind:'180',img:'canteen',zoom:1.25,cx:0.65,cy:0.35,flip:1,role:'canteen180',area:863.7},
+ {id:'C12',n:'ทางเดินภายในอาคาร (ด้านหลังโรงอาหาร)',z:'f1',kind:'180',img:'corridor',zoom:1.3499999999999999,cx:0.55,cy:0.55,flip:1,off:1,role:'corr180',area:314.6},
+ {id:'C13',n:'โรงอาหาร 960 ที่นั่ง',z:'f1',kind:'180',img:'canteen',zoom:1.1,cx:0.5,cy:0.5,role:'canteen180',area:863.7},
+ {id:'C14',n:'โรงอาหาร 960 ที่นั่ง',z:'f1',kind:'180',img:'canteen',zoom:1.5,cx:0.2,cy:0.65,role:'canteen180',area:863.7},
+ {id:'C15',n:'โรงอาหาร 960 ที่นั่ง',z:'f1',kind:'360',img:'canteen',zoom:1.15,cx:0.7,cy:0.58,flip:1,roomKey:'canteen',keep:0.85,role:'canteen',zdef:'canteen4',area:863.7},
+ {id:'C16',n:'โรงอาหาร 960 ที่นั่ง',z:'f1',kind:'360',img:'canteen',zoom:1.55,cx:0.22,cy:0.7,roomKey:'canteen',keep:0.85,role:'canteen',zdef:'canteen4',area:863.7},
+ {id:'C17',n:'โรงอาหาร 960 ที่นั่ง',z:'f1',kind:'360',img:'canteen',zoom:1.45,cx:0.8,cy:0.4,flip:1,roomKey:'canteen',keep:0.85,role:'canteen',zdef:'canteen4',area:863.7},
+ {id:'C18',n:'โรงอาหาร 960 ที่นั่ง (ผนังด้านกริด 20)',z:'f1',kind:'180',img:'canteen',zoom:1.35,cx:0.8,cy:0.45,role:'canteen180',area:863.7},
+ {id:'C19',n:'ห้อง ผอ+ธุรการ+เกียรติยศ',z:'f2',kind:'360',img:'library',zoom:1.25,cx:0.62,cy:0.55,keep:0.9,role:'office',area:73.5},
+ {id:'C20',n:'ห้องเรียน ป.4',z:'f2',kind:'360',fe:1,keep:0.92,role:'class',area:63.0},
+ {id:'C21',n:'ห้องเรียน ป.5',z:'f2',kind:'360',fe:2,keep:0.92,role:'class',area:63.0},
+ {id:'C22',n:'ระเบียงทางเดิน',z:'f2',kind:'180',img:'corridor',zoom:1.5,cx:0.4,cy:0.55,role:'corr180',area:270.0},
+ {id:'C23',n:'ห้องเรียน ป.6',z:'f2',kind:'360',fe:3,keep:0.92,role:'class',area:63.0},
+ {id:'C24',n:'ห้องเรียน ม.1',z:'f2',kind:'360',fe:4,keep:0.92,role:'class',area:63.0},
+ {id:'C25',n:'ห้องกลุ่มบริหารงานบริหารงานทั่วไป',z:'f2',kind:'360',img:'entrance',zoom:1.2,cx:0.5,cy:0.5,keep:1,role:'office',area:63.0},
+ {id:'C26',n:'ห้องกลุ่มบริหารงานงบประมาณ',z:'f2',kind:'360',img:'library',zoom:1.3099999999999998,cx:0.45,cy:0.5,flip:1,keep:0.49999999999999994,role:'office',area:63.0},
+ {id:'C27',n:'ระเบียงทางเดิน',z:'f2',kind:'180',img:'corridor',zoom:1.2,cx:0.55,cy:0.55,flip:1,role:'corr180',area:270.0},
+ {id:'C28',n:'ห้องกลุ่มบริหารงานบุคคล',z:'f2',kind:'360',img:'entrance',zoom:1.2,cx:0.5,cy:0.5,flip:1,keep:1,role:'office',area:63.0},
+ {id:'C29',n:'ห้องกลุ่มบริหารงานวิชาการ',z:'f2',kind:'360',img:'library',zoom:1.47,cx:0.45,cy:0.5,flip:1,keep:0.29999999999999993,role:'office',area:73.5},
+ {id:'C30',n:'ห้องเรียน ม.6',z:'f3',kind:'360',fe:5,keep:0.92,role:'class',area:73.5},
+ {id:'C31',n:'ห้องเรียน ม.5',z:'f3',kind:'360',fe:6,keep:0.92,role:'class',area:63.0},
+ {id:'C32',n:'ห้องเรียน ม.4',z:'f3',kind:'360',fe:7,keep:0.92,role:'class',area:63.0},
+ {id:'C33',n:'ระเบียงทางเดิน',z:'f3',kind:'180',img:'corridor',zoom:1.3499999999999999,cx:0.4,cy:0.55,role:'corr180',area:270.0},
+ {id:'C34',n:'ห้องเรียน ม.3',z:'f3',kind:'360',fe:1,keep:0.92,role:'class',area:63.0},
+ {id:'C35',n:'ห้องเรียน ม.2',z:'f3',kind:'360',fe:2,keep:0.92,role:'class',area:63.0},
+ {id:'C36',n:'ห้องเรียนคู่ขนาน ม.4',z:'f3',kind:'360',fe:3,keep:0.92,role:'class',area:63.0},
+ {id:'C37',n:'ห้องเรียนคู่ขนาน ม.5',z:'f3',kind:'360',fe:4,keep:0.92,role:'class',area:63.0},
+ {id:'C38',n:'ระเบียงทางเดิน',z:'f3',kind:'180',img:'corridor',zoom:1.5,cx:0.55,cy:0.55,flip:1,role:'corr180',area:270.0},
+ {id:'C39',n:'ห้องเรียนคู่ขนาน ม.6',z:'f3',kind:'360',fe:5,keep:0.92,role:'class',area:63.0},
+ {id:'C40',n:'ห้องสมุดดิจิทัล',z:'f3',kind:'360',img:'library',keep:1,role:'lib',zdef:'lib',area:73.5},
+ {id:'C41',n:'ห้องเรียนฟิสิกส์',z:'f4',kind:'360',fe:6,keep:0.92,role:'class',area:73.5},
+ {id:'C42',n:'ห้องเรียนเคมี',z:'f4',kind:'360',fe:7,keep:1.0,role:'class',area:94.5},
+ {id:'C43',n:'ระเบียงทางเดิน',z:'f4',kind:'180',img:'corridor',zoom:1.2,cx:0.4,cy:0.55,off:1,role:'corr180',area:270.0},
+ {id:'C44',n:'ห้องเรียน ชีวะ',z:'f4',kind:'360',fe:1,keep:1.0,role:'class',area:94.5},
+ {id:'C45',n:'ระเบียงทางเดิน',z:'f4',kind:'180',img:'corridor',zoom:1.3499999999999999,cx:0.55,cy:0.55,flip:1,role:'corr180',area:270.0},
+ {id:'C46',n:'PANTRY',z:'f4',kind:'360',img:'entrance',zoom:1.6,cx:0.35,cy:0.45,keep:0.5,role:'pantry',area:30.1},
+ {id:'C47',n:'ระเบียงทางเดิน',z:'f4',kind:'360',img:'corridor',zoom:1.1,cx:0.5,cy:0.55,keep:0.2,role:'corr360',area:270.0},
+ {id:'C48',n:'ห้องรับรองแขก',z:'f4',kind:'360',img:'entrance',zoom:1.3,cx:0.55,cy:0.5,flip:1,keep:1,role:'guest',area:65.8},
+ {id:'C49',n:'ห้องประชุม',z:'f4',kind:'360',img:'library',zoom:1.05,cx:0.5,cy:0.55,keep:1,role:'meet',zdef:'lib',area:166.6}
 ];
-(function(){
-  const FE=[[105,'ห้อง 1/2','f1',.8],[106,'ห้อง 1/3','f1',.7],[107,'ห้องพยาบาล','f1',.12],[108,'ห้องประชุม','f1',.25],[109,'ศูนย์การเรียนรู้','f1',.35],
-   [205,'ห้อง 2/3','f2',.9],[206,'ห้อง 2/4','f2',.75],[207,'ห้อง 2/5','f2',.6],[208,'ห้อง ผอ.','f2',.08],[209,'ห้องพักครู','f2',.3],[210,'ห้องวิทยาศาสตร์ 2','f2',.5],
-   [304,'ห้อง 3/2','f3',.85],[305,'ห้อง 3/3','f3',.7],[306,'ห้อง 3/4','f3',.65],[307,'ห้อง 3/5','f3',.55],[308,'ห้องภาษา','f3',.45],[309,'ห้อง Maker','f3',.3],[310,'ห้องคอมพิวเตอร์ 2','f3',.5],
-   [404,'ห้อง 4/2','f4',.85],[405,'ห้อง 4/3','f4',.7],[406,'ห้อง 4/4','f4',.6],[407,'ห้องศิลปะ','f4',.4],[408,'ห้องประชุมใหญ่','f4',.15],[409,'ห้องนาฏศิลป์','f4',.3],
-   [503,'ห้องครัวโรงอาหาร','cn',.2]];
-  FE.forEach(([n,name,z,keep],i)=>CAMS.push({id:'CAM-'+n,n:name,z,fe:(i%7)+1,keep}));
-  CAMS.push({id:'CAM-110',n:'บันได A',z:'f1',img:'corridor',flip:1,zoom:1.4,cx:.6,cy:.55},{id:'CAM-111',n:'ทางเดิน ชั้น 1 ปีกขวา',z:'f1',img:'corridor',flip:1,zoom:1.2,cx:.4,cy:.6},
-   {id:'CAM-212',n:'บันได B',z:'f2',img:'corridor',zoom:1.5,cx:.55,cy:.55},{id:'CAM-411',n:'ทางเดิน ชั้น 4 ปีกขวา',z:'f4',img:'corridor',flip:1,zoom:1.25,cx:.45,cy:.6},{id:'CAM-504',n:'ประตูโรงอาหาร',z:'cn',img:'entrance',flip:1});
-  const zo={f1:1,f2:2,f3:3,f4:4,cn:5,out:6};CAMS.sort((p,q)=>zo[p.z]-zo[q.z]||p.id.localeCompare(q.id));
-})();
-const ZONES=[{id:'all',n:'ทั้งหมด'},{id:'f1',n:'อาคาร 1 ชั้น 1'},{id:'f2',n:'อาคาร 1 ชั้น 2'},{id:'f3',n:'อาคาร 1 ชั้น 3'},{id:'f4',n:'อาคาร 1 ชั้น 4'},{id:'cn',n:'โรงอาหาร'},{id:'out',n:'ประตูหน้า / ภายนอก'}];
+const FIRE_ROOMS={2:[{name:'ห้อง ผอ+ธุรการ+เกียรติยศ',short:'ผอ+ธุรการ+เกียรติยศ',x:5.50,w:10.50},{name:'ห้องเรียน ป.4',short:'ป.4',x:14.69,w:9.00},{name:'ห้องเรียน ป.5',short:'ป.5',x:23.69,w:9.00},{name:'ห้องเรียน ป.6',short:'ป.6',x:32.69,w:9.00},{name:'ห้องเรียน ม.1',short:'ม.1',x:41.69,w:9.00},{name:'ห้องกลุ่มบริหารงานบริหารงานทั่วไป',short:'บริหารทั่วไป',x:56.69,w:9.00},{name:'ห้องกลุ่มบริหารงานงบประมาณ',short:'งบประมาณ',x:65.69,w:9.00},{name:'ห้องกลุ่มบริหารงานบุคคล',short:'งานบุคคล',x:74.69,w:9.00},{name:'ห้องกลุ่มบริหารงานวิชาการ',short:'งานวิชาการ',x:84.85,w:10.50}],3:[{name:'ห้องเรียน ม.6',short:'ม.6',x:5.19,w:10.50},{name:'ห้องเรียน ม.5',short:'ม.5',x:14.75,w:9.00},{name:'ห้องเรียน ม.4',short:'ม.4',x:23.75,w:9.00},{name:'ห้องเรียน ม.3',short:'ม.3',x:32.75,w:9.00},{name:'ห้องเรียน ม.2',short:'ม.2',x:41.75,w:9.00},{name:'ห้องเรียนคู่ขนาน ม.4',short:'คู่ขนาน ม.4',x:56.75,w:9.00},{name:'ห้องเรียนคู่ขนาน ม.5',short:'คู่ขนาน ม.5',x:65.75,w:9.00},{name:'ห้องเรียนคู่ขนาน ม.6',short:'คู่ขนาน ม.6',x:74.75,w:9.00},{name:'ห้องสมุดดิจิทัล',short:'สมุดดิจิทัล',x:84.25,w:10.50}],4:[{name:'ห้องเรียนฟิสิกส์',short:'ฟิสิกส์',x:5.19,w:10.50},{name:'ห้องเรียนเคมี',short:'เคมี',x:21.59,w:13.50},{name:'ห้องเรียน ชีวะ',short:'ชีวะ',x:39.53,w:13.50},{name:'PANTRY',short:'PANTRY',x:54.26,w:4.30},{name:'ห้องรับรองแขก',short:'รับรองแขก',x:61.50,w:9.40},{name:'ห้องประชุม',short:'ห้องประชุม',x:77.32,w:23.80}]};
+
+const ZONES=[{id:'all',n:'ทั้งหมด'},{id:'f1',n:'ชั้น 1 · โรงอาหาร'},{id:'f2',n:'ชั้น 2'},{id:'f3',n:'ชั้น 3'},{id:'f4',n:'ชั้น 4'}];
 const hid={}; // img -> Set of hidden person indices
 const detFor=def=>{const base=window.DET[def.img]||[];return base.map(b=>def.flip?[b[0],+(1-b[1]-b[3]).toFixed(3),b[2],b[3],b[4],b[5]]:b)};
 const FEZ=[['A',.219,0,.5,.5],['B',.5,0,.781,.5],['C',.219,.5,.5,1],['D',.5,.5,.781,1]];
-const ZDEF={'CAM-102':[['ชั้นหนังสือ',0,0,.5,1],['โต๊ะอ่านหนังสือ',.5,0,1,1]],'CAM-501':[['A',0,0,.5,.5],['B',.5,0,1,.5],['C',0,.5,.5,1],['D',.5,.5,1,1]],'CAM-502':[['ฝั่งซ้าย',0,0,.5,1],['ฝั่งขวา',.5,0,1,1]],'CAM-101':[['ทางเดิน',0,0,1,1]],'CAM-103':[['หน้าประตู',0,0,1,1]],'CAM-601':[['ประตู',.3,.3,.75,.9],['ถนน',0,.4,.3,1]]};
-const THR0=(c)=>c.fe?(c.id==='CAM-301'?{min:5,max:24,zmax:6}:{min:(c.keep||1)>=.5?5:0,max:32,zmax:12}):c.id==='CAM-102'?{min:2,max:40,zmax:20}:c.id==='CAM-501'?{min:0,max:150,zmax:70}:c.id.match(/^CAM-(101|203|303|403)$/)?{min:0,max:12,zmax:12}:{min:0,max:30,zmax:30};
-let THR={};try{THR=JSON.parse(localStorage.getItem('sd-thr-v1')||'{}')}catch(e){}
+const ZPACK={canteen4:[['A',0,0,.5,.5],['B',.5,0,1,.5],['C',0,.5,.5,1],['D',.5,.5,1,1]],lib:[['ชั้นหนังสือ',0,0,.48,1],['โต๊ะอ่านหนังสือ',.48,0,1,1]]};
+const THR0=(c)=>{
+  if(c.id==='C34')return {min:5,max:24,zmax:6};
+  if(c.role==='class')return {min:5,max:32,zmax:12};
+  if(c.role==='canteen')return {min:0,max:120,zmax:50};
+  if(c.role==='lib'||c.role==='meet')return {min:0,max:40,zmax:20};
+  if(c.role==='office'||c.role==='guest')return {min:0,max:15,zmax:8};
+  if(c.role==='kitchen'||c.role==='corr360')return {min:0,max:16,zmax:10};
+  if(c.role==='pantry'||c.role==='store')return {min:0,max:8,zmax:6};
+  return {min:0,max:30,zmax:15};
+};
+let THR={};try{THR=JSON.parse(localStorage.getItem('sd-thr-v2')||'{}')}catch(e){}
 const thrOf=c=>Object.assign(THR0(c),THR[c.id]||{});
-const hasPC=c=>c.z!=='out'||c.id==='CAM-601';
-function zonesOf(c){return c.fe?FEZ:(ZDEF[c.id]||null)}
-const keepOK=(c,i)=>!c.keep||c.keep>=1||(((i+1)*2654435761+(+c.id.slice(4))*40503)>>>0)%100<c.keep*100;
+const hasPC=c=>c.kind==='360';
+function zonesOf(c){if(!hasPC(c))return null;if(c.fe)return FEZ;return ZPACK[c.zdef]||null}
+const keepOK=(c,i)=>!c.keep||c.keep>=1||(((i+1)*2654435761+(parseInt(c.id.slice(1),10))*40503)>>>0)%100<c.keep*100;
 function computeGeo(c){
   if(c.fe){c.mode=c.mode||'fish';c.img='fe'+c.fe+'_'+c.mode;c.zoom=1;c.cx=.5;c.cy=.5}
   c.zoom=c.zoom||1;c.cx=c.cx||.5;c.cy=c.cy||.5;const hz=.5/c.zoom;c.cx=clamp(c.cx,hz,1-hz);c.cy=clamp(c.cy,hz,1-hz);
@@ -175,8 +210,18 @@ function zoneCounts(c){const zs=zonesOf(c);if(!zs||c.off)return null;
   return zs.slice(0,4).map(z=>src.filter(b=>b.t==='p'&&b.x+b.w/2>=z[1]&&b.x+b.w/2<z[3]&&b.y+b.h/2>=z[2]&&b.y+b.h/2<z[4]).length)}
 function roomSt(c){const n=camCount(c),t=thrOf(c);return {n,t,st:n>t.max?'hi':n<t.min?'lo':'ok'}}
 const camVeh=c=>c.off?0:c.geo.filter(b=>b.t==='v').length;
-let zone=QS.get('zone')||'all',featId=QS.get('cam')||'CAM-301',page=0,pausedUntil=0,featView=null,thumbViews=[];
+let zone=QS.get('zone')||'all',featId=QS.get('cam')||'C34',page=0,pausedUntil=0,featView=null,thumbViews=[];
 const camById=id=>CAMS.find(c=>c.id===id);
+function shortName(c){
+  if(c.roomKey==='canteen')return 'โรงอาหาร · '+c.id;
+  if(c.n.includes('ผนังด้านกริด'))return 'โรงอาหาร ผนังกริด · '+c.id;
+  if(c.n.startsWith('โรงอาหาร'))return 'โรงอาหาร · '+c.id;
+  if(c.n.includes('ทางเดินภายใน'))return 'ทางเดินหลังโรงอาหาร';
+  if(c.n==='ห้องกลุ่มบริหารงานบริหารงานทั่วไป')return 'กลุ่มบริหารงานทั่วไป';
+  if(c.n.startsWith('ห้องกลุ่มบริหารงาน'))return 'กลุ่ม'+c.n.replace('ห้องกลุ่มบริหารงาน','');
+  return c.n;
+}
+
 function thumbOf(c){const t=Object.assign({},c,{mode:'fish'});computeGeo(t);return t}
 function buildCam(el,c,small,W,H){
   if(small&&c.fe&&c.mode!=='fish')c=thumbOf(c);el._key=c.key;
@@ -186,17 +231,17 @@ function buildCam(el,c,small,W,H){
   else{
     const im=document.createElement('img');im.className='src';im.src='assets/'+c.key+'.jpg?v=2';im.alt=c.n;
     im.style.width=(c.zoom*100)+'%';im.style.height=(c.zoom*100)+'%';im.style.left=(-(c.cx-.5/c.zoom)*c.zoom*100)+'%';im.style.top=(-(c.cy-.5/c.zoom)*c.zoom*100)+'%';el.appendChild(im);
-    c.geo.forEach(b=>{const d=document.createElement('div');d.className='bx '+b.t;d.style.cssText=`left:${b.x*100}%;top:${b.y*100}%;width:${b.w*100}%;height:${b.h*100}%`;
+    if(hasPC(c))c.geo.forEach(b=>{const d=document.createElement('div');d.className='bx '+b.t;d.style.cssText=`left:${b.x*100}%;top:${b.y*100}%;width:${b.w*100}%;height:${b.h*100}%`;
       if(!small&&!(c.fe&&c.mode==='fish'))d.innerHTML='<span>'+(b.t==='p'?'คน':'ยานพาหนะ')+' '+Math.round(b.s*100)+'%</span>';el.appendChild(d);el._boxes.push([d,b])});
     mk('grain');mk('scan');mk('vig');
   }
   const f=small?'font-size:9px':'font-size:13px';
   el._zones=[];
-  if(!small&&!c.off&&zonesOf(c)&&(!c.fe||c.mode==='fish')&&zonesOf(c).length>1)zonesOf(c).slice(0,4).forEach(z=>{const d=mk('zone','<b></b>');if(z[2]>=.5)d.classList.add('lo');d.style.cssText=`left:${z[1]*100}%;top:${z[2]*100}%;width:${(z[3]-z[1])*100}%;height:${(z[4]-z[2])*100}%`;d._n=z[0];el._zones.push(d)});
-  if(!small&&!c.off){el._warn=mk('warn');el._warn.style.display='none'}
-  mk('ov tl','<span class="rec" '+(c.off?'style="background:#777;animation:none"':'')+'></span><b style="'+f+'">'+c.id+'</b>'+(small?(c.fe?' 360°':' 180°'):' · '+c.n+(c.fe?' · 360° Fisheye':' · 180°'))).style.cssText+=f;
+  if(hasPC(c)&&!small&&!c.off&&zonesOf(c)&&(!c.fe||c.mode==='fish')&&zonesOf(c).length>1)zonesOf(c).slice(0,4).forEach(z=>{const d=mk('zone','<b></b>');if(z[2]>=.5)d.classList.add('lo');d.style.cssText=`left:${z[1]*100}%;top:${z[2]*100}%;width:${(z[3]-z[1])*100}%;height:${(z[4]-z[2])*100}%`;d._n=z[0];el._zones.push(d)});
+  if(hasPC(c)&&!small&&!c.off){el._warn=mk('warn');el._warn.style.display='none'}
+  mk('ov tl','<span class="rec" '+(c.off?'style="background:#777;animation:none"':'')+'></span><b style="'+f+'">'+c.id+'</b>'+(small?(c.kind==='360'?' 360°':' 180°'):' · '+c.n+(c.fe?' · 360° Fisheye':c.kind==='360'?' · 360°':' · 180°'))).style.cssText+=f;
   if(!c.off){const t=mk('ov bl ts');t.style.cssText+=small?'font-size:8.5px':'font-size:13px';t.textContent=dateISO()+' '+hms(simH());}
-  const cnt=mk('cnt');cnt.dataset.c='1';if(!c.off){} else cnt.style.display='none';
+  const cnt=mk('cnt');cnt.dataset.c='1';if(c.off||!hasPC(c))cnt.style.display='none';
   el._cam=c;updCam(el);
 }
 function updCam(el){
@@ -209,6 +254,7 @@ function updCam(el){
   if(!small){let br=el.querySelector('.br');if(!br){br=document.createElement('div');br.className='ov br';el.appendChild(br)}br.style.fontSize='12px';br.textContent='AI: นับคน '+n+(v?' / ยานพาหนะ '+v:'')+' · '+c.n}
 }
 const zoneCams=()=>zone==='all'?CAMS:CAMS.filter(c=>c.z===zone);
+page=Math.max(0,Math.floor(Math.max(0,zoneCams().findIndex(c=>c.id===featId))/4));
 function renderZones(){
   $('#zones').innerHTML=ZONES.map(z=>{const l=z.id==='all'?CAMS:CAMS.filter(c=>c.z===z.id);const p=l.filter(c=>!c.off).reduce((s,c)=>s+camCount(c),0);return `<button class="chip ${z.id===zone?'on':''}" data-z="${z.id}">${z.n}</button>`}).join('');
   $$('#zones .chip').forEach(b=>b.onclick=()=>{zone=b.dataset.z;page=0;const l=zoneCams();if(!l.find(c=>c.id===featId))featId=(l.find(c=>!c.off)||l[0]).id;pausedUntil=Date.now()+40000;renderZones();renderThumbs();renderFeat()});
@@ -221,7 +267,7 @@ function renderThumbs(){
   const l=zoneCams();const per=4;const pages=Math.ceil(l.length/per);page=clamp(page,0,pages-1);const sl=l.slice(page*per,page*per+per);
   const th=$('#thumbs');th.innerHTML='';thumbViews=[];
   sl.forEach(c=>{const w=document.createElement('div');w.className='thumb'+(c.id===featId?' sel':'');const cm=document.createElement('div');w.appendChild(cm);
-    const cap=document.createElement('div');cap.className='cap';cap.innerHTML=`<span>${c.n}</span><span class="${c.off?'off':''}">${c.off?'● ออฟไลน์':'● ออนไลน์'}</span>`;w.appendChild(cap);
+    const cap=document.createElement('div');cap.className='cap';cap.innerHTML=`<span title="${c.n} · ${c.id}">${shortName(c)}</span><span class="${c.off?'off':''}">${c.off?'● ออฟไลน์':'● ออนไลน์'}</span>`;w.appendChild(cap);
     buildCam(cm,c,true,169,95);w.onclick=()=>{featId=c.id;pausedUntil=Date.now()+40000;renderFeat()};th.appendChild(w);thumbViews.push({el:cm,cam:c})});
   if(pages>1){const p=document.createElement('div');p.style.cssText='grid-column:1/-1;text-align:right;font-size:11px;color:var(--dim)';p.textContent='หน้า '+(page+1)+'/'+pages+' (สลับอัตโนมัติ)';th.appendChild(p)}
 }
@@ -242,7 +288,7 @@ function renderHero(indoor){
   const hdr='<div class="pr hd"><span>ห้อง / พื้นที่</span><span>จำนวนรายโซน (สูงสุด 4)</span><span>รวม</span><span>เกณฑ์</span><span style="text-align:center">สถานะ</span></div>';
   $('#pcList').innerHTML=hdr+list.slice(0,9).map(({c,r})=>{const zs=zonesOf(c),zc=zoneCounts(c);const zh=zs&&zs.length>1?zs.slice(0,4).map((z,i)=>`<i class="num ${zc[i]>thrOf(c).zmax?'x':''}">${(z[0].length<3?z[0]:'•')} ${zc[i]}</i>`).join(''):'<i class="z">—</i>';
     const stt=r.st==='hi'?['hi','เกินเกณฑ์']:r.st==='lo'?['lo','ต่ำกว่าเกณฑ์']:['ok','ปกติ'];
-    return `<div class="pr ${r.st==='hi'?'bad':''} ${c.id===featId?'sel':''}" data-c="${c.id}"><span title="${c.n}">${c.n}</span><span class="zc">${zh}</span><b class="num" style="text-align:right">${r.n}</b><span class="num" style="color:var(--dim)">${r.t.min}–${r.t.max}</span><span class="s ${stt[0]}">${stt[1]}</span></div>`}).join('')+(list.length>9?`<div style="font-size:11px;color:var(--dim);padding:1px 4px">+ อีก ${list.length-9} ห้อง (เลือกโซนเพื่อดูทั้งหมด)</div>`:'');
+    return `<div class="pr ${r.st==='hi'?'bad':''} ${c.id===featId?'sel':''}" data-c="${c.id}"><span title="${c.n} · ${c.id}">${shortName(c)}</span><span class="zc">${zh}</span><b class="num" style="text-align:right">${r.n}</b><span class="num" style="color:var(--dim)">${r.t.min}–${r.t.max}</span><span class="s ${stt[0]}">${stt[1]}</span></div>`}).join('')+(list.length>9?`<div style="font-size:11px;color:var(--dim);padding:1px 4px">+ อีก ${list.length-9} ห้อง (เลือกโซนเพื่อดูทั้งหมด)</div>`:'');
   $$('#pcList .pr[data-c]').forEach(e=>e.onclick=()=>{const c=camById(e.dataset.c);if(zone!=='all'&&c.z!==zone)zone=c.z;featId=c.id;pausedUntil=Date.now()+40000;page=0;renderZones();renderThumbs();renderFeat()});
   drawTrend(indoor);
 }
@@ -265,7 +311,7 @@ function renderEdit(){const c=camById(featId);const t=thrOf(c);const el=$('#pcEd
   if(c.off||!hasPC(c)){el.innerHTML='';return}
   el.innerHTML=`<div class="thr" style="margin-top:4px;border-top:1px solid #1b3d42;padding-top:5px;font-size:12px"><div style="color:var(--dim);margin-bottom:3px">⚙ ตั้งเกณฑ์จำนวนคน · <b style="color:#dbe7f7">${c.n}</b></div>
    <span style="color:#7aa7ff">ต่ำสุด</span> <input id="thMin" type="number" min="0" value="${t.min}"> &nbsp; <span style="color:#ff8da3">สูงสุด</span> <input id="thMax" type="number" min="1" value="${t.max}"> <span style="color:var(--dim);font-size:11px"> คน</span></div>`;
-  const sv=()=>{THR[c.id]={min:+$('#thMin').value||0,max:+$('#thMax').value||1};try{localStorage.setItem('sd-thr-v1',JSON.stringify(THR))}catch(e){}cctvTick()};
+  const sv=()=>{THR[c.id]={min:+$('#thMin').value||0,max:+$('#thMax').value||1};try{localStorage.setItem('sd-thr-v2',JSON.stringify(THR))}catch(e){}cctvTick()};
   $('#thMin').oninput=sv;$('#thMax').oninput=sv}
 function cctvTick(){
   Object.keys(hid).forEach(k=>{const n=(window.DET[k.replace(/_f$/,'')]||[]).filter(b=>b[0]==='p').length;if(n<4)return;
@@ -273,9 +319,10 @@ function cctvTick(){
       if(hid[k].has(idx))hid[k].delete(idx);else if(hid[k].size<Math.max(1,Math.round(n*.07)))hid[k].add(idx)}});
   if(featView)updCam(featView);thumbViews.forEach(t=>updCam(t.el));
   const on=CAMS.filter(c=>!c.off).length;$('#cOn').innerHTML=on+'<em style="font-size:14px;color:var(--dim)"> /'+CAMS.length+'</em>';$('#cOff').textContent=CAMS.length-on;
-  const zs=[['f1','อาคาร 1 ชั้น 1'],['f2','อาคาร 1 ชั้น 2'],['f3','อาคาร 1 ชั้น 3'],['f4','อาคาร 1 ชั้น 4'],['cn','โรงอาหาร'],['out','ภายนอก']];
-  const cnt=z=>CAMS.filter(c=>c.z===z&&!c.dup).reduce((s,c)=>s+camCount(c),0);
-  const rows=zs.map(([z,n])=>[z,n,cnt(z)]);const indoor=rows.filter(r=>r[0]!=='out').reduce((s,r)=>s+r[2],0);
+  const zs=[['f1','ชั้น 1 · โรงอาหาร'],['f2','ชั้น 2'],['f3','ชั้น 3'],['f4','ชั้น 4']];
+  const union=arr=>{if(!arr.length)return 0;const s=arr.reduce((a,b)=>a+b,0),m=Math.max(...arr);return Math.round(m+(s-m)*.35)};
+  const cnt=z=>{const by={};CAMS.filter(c=>c.z===z&&hasPC(c)&&!c.off).forEach(c=>{(by[c.roomKey||c.id]=by[c.roomKey||c.id]||[]).push(camCount(c))});return Object.values(by).reduce((s,arr)=>s+union(arr),0)};
+  const rows=zs.map(([z,n])=>[z,n,cnt(z)]);const indoor=rows.reduce((s,r)=>s+r[2],0);
   window.__floorCount=Object.fromEntries(rows.map(r=>[r[0],r[2]]));
   $('#cTot').innerHTML=indoor+'<em>คน</em>';
   window.__indoor=indoor;renderHero(indoor);
@@ -283,20 +330,41 @@ function cctvTick(){
 }
 
 /* ---------- FIRE ---------- */
-const FL={
- 1:{top:['ห้องธุรการ','การเงิน','ห้องประชุม','ห้องพยาบาล'],bot:['ห้องสมุด','ห้อง 1/1','ห้อง 1/2','สหกรณ์']},
- 2:{top:['ห้อง 2/1','ห้อง 2/2','ห้อง 2/3','ห้องวิทยาศาสตร์'],bot:['ห้อง ผอ.','ห้อง 2/4','ห้อง 2/5','ห้องพักครู']},
- 3:{top:['ห้อง 3/1','ห้อง 3/2','ห้อง 3/3','ห้องคอมพิวเตอร์'],bot:['ห้องภาษา','ห้อง 3/4','ห้อง 3/5','ห้อง Maker']},
- 4:{top:['ห้อง 4/1','ห้อง 4/2','ห้องดนตรี','ห้องศิลปะ'],bot:['ห้องประชุมใหญ่','ห้อง 4/3','ห้อง 4/4','ห้องนาฏศิลป์']}
-};
-const DEV=[];
-for(const f of [1,2,3,4]){let n=1;
-  ['top','bot'].forEach((row,ri)=>FL[f][row].forEach((name,i)=>DEV.push({id:`SD-${f}-${pad(n++)}`,f,t:'smoke',x:20+i*116+56,y:ri?204:57,room:name,st:'ok',z:`Z${f}-${ri?'B':'A'}`})));
-  [150,250,350].forEach(x=>DEV.push({id:`HD-${f}-${pad(n++)}`,f,t:'heat',x,y:131,room:'ทางเดิน',st:'ok',z:`Z${f}-C`}));
-  [80,420].forEach(x=>DEV.push({id:`MCP-${f}-${pad(n++)}`,f,t:'mcp',x,y:131,room:'ทางเดิน (ปุ่มกด)',st:'ok',z:`Z${f}-C`}));
+function fireText(x,y,w,h,short,hot){
+  const fs=w<36?8:w<55?9:w<90?10:11;
+  let lines;
+  if(short.includes('+'))lines=short.split('+').map((t,i,a)=>i<a.length-1?t+'+':t);
+  else if(short.length*(fs*0.6)>w-8 && short.includes(' ')){const p=short.split(/[ \/]/),mid=Math.ceil(p.length/2);lines=[p.slice(0,mid).join(' '),p.slice(mid).join(' ')].filter(Boolean)}
+  else lines=[short];
+  const fill=hot?'#ffd1da':'#9db4d6';
+  return lines.map((t,i)=>`<text x="${(x+w/2).toFixed(1)}" y="${y+14+i*(fs+3)}" font-size="${fs}" text-anchor="middle" fill="${fill}" font-weight="${hot?700:400}">${t}</text>`).join('');
 }
-DEV.find(d=>d.f===3&&d.room==='ห้องคอมพิวเตอร์').st='fault';DEV.find(d=>d.f===3&&d.room==='ห้องคอมพิวเตอร์').msg='ไม่ตอบสนอง';
-DEV.find(d=>d.f===4&&d.t==='mcp'&&d.x===420).st='fault';DEV.find(d=>d.f===4&&d.t==='mcp'&&d.x===420).msg='สื่อสารขัดข้อง';
+function layoutFire(f){
+  const rooms=[];
+  const add=(full,short,x,y,w,h)=>rooms.push({name:full,short,x,y,w,h,cx:x+w/2,cy:y+h/2});
+  if(f===1){
+    add('ห้องครัว','ห้องครัว',16,16,92,118);
+    add('โรงอาหาร 960 ที่นั่ง','โรงอาหาร 960 ที่นั่ง',114,16,370,118);
+    add('ห้องเก็บของ / โถงบันไดด้านซ้าย','เก็บของ / โถงบันได',16,140,92,48);
+    add('ทางเดินภายในอาคาร (ด้านหลังโรงอาหาร)','ทางเดินด้านหลังโรงอาหาร',114,140,370,48);
+  }else{
+    const list=FIRE_ROOMS[f],X0=16,X1=484,Y=16,H=132,span=92;
+    list.forEach(r=>{
+      const w=Math.max(22,r.w/span*(X1-X0)),x=X0+Math.max(0,r.x-r.w/2)/span*(X1-X0);
+      add(r.name,r.short,x,Y,w,H);
+    });
+  }
+  return rooms;
+}
+const DEV=[];
+for(const f of [1,2,3,4]){let n=1;const rooms=layoutFire(f);
+  rooms.forEach(r=>DEV.push({id:`SD-${f}-${pad(n++)}`,f,t:'smoke',x:r.cx,y:r.y+r.h*0.72,room:r.name,st:'ok',z:`Z${f}-R`,_r:r}));
+  const cy=f===1?210:190;
+  [120,250,380].forEach(x=>DEV.push({id:`HD-${f}-${pad(n++)}`,f,t:'heat',x,y:cy,room:f===1?'ทางเดินด้านหลังโรงอาหาร':'ระเบียงทางเดิน',st:'ok',z:`Z${f}-C`}));
+  [50,450].forEach(x=>DEV.push({id:`MCP-${f}-${pad(n++)}`,f,t:'mcp',x,y:cy,room:f===1?'ทางเดิน (ปุ่มกด)':'ระเบียงทางเดิน (ปุ่มกด)',st:'ok',z:`Z${f}-C`}));
+}
+{const d=DEV.find(d=>d.room==='ห้องสมุดดิจิทัล'&&d.t==='smoke');if(d){d.st='fault';d.msg='ไม่ตอบสนอง'}}
+{const d=DEV.find(d=>d.f===4&&d.t==='mcp'&&d.x===450);if(d){d.st='fault';d.msg='สื่อสารขัดข้อง'}}
 let fireFloor=2,alarm=null,beepT=null,actx=null;
 function renderFireFloors(){
   $('#fFloors').innerHTML=[1,2,3,4].map(f=>{const al=DEV.some(d=>d.f===f&&d.st==='alarm'),ft=DEV.some(d=>d.f===f&&d.st==='fault');return `<button class="chip ${f===fireFloor?'on':''}" data-f="${f}">ชั้น ${f}${al?' <b style="color:#ff5c7a">●</b>':ft?' <b style="color:#fbbf24">●</b>':''}</button>`}).join('');
@@ -312,14 +380,17 @@ function icon(d){
   return s;
 }
 function renderFire(){
-  const f=fireFloor,F=FL[f];let s='<rect x="6" y="6" width="488" height="250" rx="8" fill="#0a1527" stroke="#26406a" stroke-width="1.5"/>';
+  const f=fireFloor;let s='<rect x="6" y="6" width="488" height="250" rx="8" fill="#0a1527" stroke="#26406a" stroke-width="1.5"/>';
   const alRoom=alarm&&alarm.f===f?alarm.room:null;
-  ['top','bot'].forEach((row,ri)=>F[row].forEach((nm,i)=>{const x=20+i*116,y=ri?166:18,hot=nm===alRoom;
-    s+=`<rect x="${x}" y="${y}" width="112" height="78" rx="4" fill="${hot?'#5a0f26':'#0e1d36'}" stroke="${hot?'#ff3b5c':'#2a4472'}" stroke-width="${hot?2.5:1}" ${hot?'class="flash"':''}/><text x="${x+56}" y="${y+(ri?70:16)}" font-size="11.5" text-anchor="middle" fill="${hot?'#ffd1da':'#9db4d6'}" font-weight="${hot?700:400}">${nm}</text>`}));
-  s+='<rect x="20" y="100" width="460" height="62" fill="#0b1a30" stroke="#1d3358" stroke-dasharray="3 3"/><text x="250" y="116" font-size="10" fill="#566d92" text-anchor="middle">ทางเดิน</text>';
-  s+='<rect x="24" y="104" width="34" height="54" fill="#12233f" stroke="#2a4472"/><text x="41" y="135" font-size="9" fill="#6f84a6" text-anchor="middle">บันได</text><rect x="442" y="104" width="34" height="54" fill="#12233f" stroke="#2a4472"/><text x="459" y="135" font-size="9" fill="#6f84a6" text-anchor="middle">บันได</text>';
+  const rooms=layoutFire(f);
+  rooms.forEach(r=>{const hot=r.name===alRoom;
+    s+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="4" fill="${hot?'#5a0f26':'#0e1d36'}" stroke="${hot?'#ff3b5c':'#2a4472'}" stroke-width="${hot?2.5:1}" ${hot?'class="flash"':''}/>`+fireText(r.x,r.y,r.w,r.h,r.short,hot);});
+  if(f!==1){s+='<rect x="16" y="156" width="468" height="62" fill="#0b1a30" stroke="#1d3358" stroke-dasharray="3 3"/><text x="250" y="174" font-size="10" fill="#566d92" text-anchor="middle">ระเบียงทางเดิน</text>';
+    s+='<rect x="16" y="164" width="36" height="46" fill="#12233f" stroke="#2a4472"/><text x="34" y="192" font-size="9" fill="#6f84a6" text-anchor="middle">บันได</text><rect x="448" y="164" width="36" height="46" fill="#12233f" stroke="#2a4472"/><text x="466" y="192" font-size="9" fill="#6f84a6" text-anchor="middle">บันได</text>';}
+  else{s+='<rect x="16" y="196" width="36" height="40" fill="#12233f" stroke="#2a4472"/><text x="34" y="220" font-size="9" fill="#6f84a6" text-anchor="middle">บันได</text><rect x="448" y="196" width="36" height="40" fill="#12233f" stroke="#2a4472"/><text x="466" y="220" font-size="9" fill="#6f84a6" text-anchor="middle">บันได</text>';}
   DEV.filter(d=>d.f===f).forEach(d=>{s+=`<g><title>${d.id} · ${d.room}</title>${icon(d)}</g>`});
-  $('#plan').innerHTML=s+`<text x="14" y="252" font-size="10" fill="#566d92">อาคาร 1 · ชั้น ${f}</text>`;
+  const sub=f===1?'โรงอาหาร / ครัว':'';
+  $('#plan').innerHTML=s+`<text x="14" y="252" font-size="10" fill="#566d92">โรงเรียนเทศบาล 1 บ้านท่าตะเภา · ชั้น ${f}${sub?' · '+sub:''}</text>`;
   const a=DEV.filter(d=>d.st==='alarm').length,ft=DEV.filter(d=>d.st==='fault').length;
   $('#fOk').textContent=DEV.length-a-ft;$('#fFt').textContent=ft;$('#fAl').textContent=a;
   const fd=DEV.filter(d=>d.f===f),fa=fd.filter(d=>d.st==='alarm'),ff=fd.filter(d=>d.st==='fault');
@@ -330,15 +401,15 @@ function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioConte
 function setAlarm(on){
   const btn=$('#fBtn');
   if(on){
-    const d=DEV.find(d=>d.f===2&&d.room==='ห้องวิทยาศาสตร์'&&d.t==='smoke');d.st='alarm';
-    const ppl=(window.__floorCount&&window.__floorCount.f2)||0;
-    alarm={f:2,room:'ห้องวิทยาศาสตร์',dev:d,t:hms(simH())};fireFloor=2;
+    const d=DEV.find(d=>d.f===4&&d.room==='ห้องเรียนเคมี'&&d.t==='smoke');d.st='alarm';
+    const ppl=(window.__floorCount&&window.__floorCount.f4)||0;
+    alarm={f:4,room:'ห้องเรียนเคมี',dev:d,t:hms(simH())};fireFloor=4;
     $('#alarmFx').classList.add('on');$('#banner').classList.add('on');
-    $('#bnT').textContent='แจ้งเหตุเพลิงไหม้ — อาคาร 1 ชั้น 2 · ห้องวิทยาศาสตร์';
-    $('#bnS').textContent=`อุปกรณ์ ${d.id} (โซน ${d.z}) ตรวจพบควัน เวลา ${alarm.t} น. · AI นับคนบริเวณชั้น 2 ≈ ${ppl} คน · ให้ รปภ./ทีมดับเพลิงไปที่ห้องดังกล่าว`;
+    $('#bnT').textContent='แจ้งเหตุเพลิงไหม้ — ชั้น 4 · ห้องเรียนเคมี';
+    $('#bnS').textContent=`อุปกรณ์ ${d.id} (โซน ${d.z}) ตรวจพบควัน เวลา ${alarm.t} น. · AI นับคนบริเวณชั้น 4 ≈ ${ppl} คน · ให้ รปภ./ทีมดับเพลิงไปที่ห้องดังกล่าว`;
     $('#bnA').textContent='จำลองเหตุ (DEMO) — ไม่มีเหตุจริง';
     btn.textContent='✅ ยกเลิกการจำลอง / รีเซ็ต';btn.classList.add('reset');
-    zone='f2';page=0;featId='CAM-204';renderZones();renderThumbs();renderFeat();
+    zone='f4';page=0;featId='C42';renderZones();renderThumbs();renderFeat();
     if(featView){featView.querySelectorAll('.bx.p').forEach(b=>b.classList.add('alert'))}
     if(!QS.get('alarm'))beep();
   }else{
@@ -351,7 +422,7 @@ function setAlarm(on){
 $('#fBtn').onclick=()=>setAlarm(!alarm);
 
 /* ---------- ACCESS ---------- */
-const DOORS=[{n:'ประตูหน้า (รปภ.)',cam:{img:'gate',zoom:1.5,cx:.45,cy:.62,id:'DC-01'},w:3},{n:'อาคาร 1 ประตูหลัก',cam:{img:'entrance',id:'DC-02'},w:4},{n:'ประตูโรงอาหาร',cam:{img:'entrance',flip:1,id:'DC-03'},w:2},{n:'ห้องธุรการ',cam:{img:'entrance',zoom:1.5,cx:.45,cy:.5,id:'DC-04'},w:1},{n:'ประตูหลัง',cam:{img:'gate',flip:1,id:'DC-05'},w:1},{n:'ห้องคอมพิวเตอร์',cam:{img:'entrance',flip:1,zoom:1.4,cx:.55,cy:.5,id:'DC-06'},w:1}];
+const DOORS=[{n:'ประตูหน้า (รปภ.)',cam:{img:'gate',zoom:1.5,cx:.45,cy:.62,id:'DC-01'},w:3},{n:'ประตูโรงอาหาร',cam:{img:'canteen',zoom:1.2,cx:.2,cy:.5,id:'DC-02'},w:4},{n:'ห้อง ผอ+ธุรการ',cam:{img:'entrance',id:'DC-03'},w:2},{n:'ระเบียงชั้น 2',cam:{img:'corridor',flip:1,id:'DC-04'},w:2},{n:'ห้องประชุม',cam:{img:'library',zoom:1.2,id:'DC-05'},w:1},{n:'ประตูหลัง',cam:{img:'gate',flip:1,id:'DC-06'},w:1}];
 DOORS.forEach(d=>{const c=d.cam;c.n=d.n;c.z='acc';c.zoom=c.zoom||1;c.cx=c.cx||.5;c.cy=c.cy||.5;const hz=.5/c.zoom;c.cx=clamp(c.cx,hz,1-hz);c.cy=clamp(c.cy,hz,1-hz);c.key=c.img+(c.flip?'_f':'');
   const x0=c.cx-hz,y0=c.cy-hz;c.geo=[];detFor(c).forEach((b,i)=>{const [t,x,y,w,h,s]=b;if(t!=='p')return;const X1=(x-x0)*c.zoom,Y1=(y-y0)*c.zoom,X2=X1+w*c.zoom,Y2=Y1+h*c.zoom;const cx1=clamp(X1,0,1),cy1=clamp(Y1,0,1),cx2=clamp(X2,0,1),cy2=clamp(Y2,0,1);if((cx2-cx1)*(cy2-cy1)/((X2-X1)*(Y2-Y1))>.6)c.geo.push({i,t,x:cx1,y:cy1,w:cx2-cx1,h:cy2-cy1,s})});
   hid[c.key]=hid[c.key]||new Set()});
