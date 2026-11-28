@@ -71,6 +71,9 @@ canvas{display:block;width:100%}
 .cam.small .nosig b{font-size:12px}.cam.small .nosig span{display:none}
 .cam .cnt{position:absolute;right:7px;top:5px;background:rgba(0,0,0,.65);border:1px solid #39ff88;color:#7dffb2;border-radius:6px;padding:1px 8px;font:600 15px 'Noto Sans Thai',sans-serif}
 .cam.small .cnt{font-size:11px;padding:0 5px;right:3px;top:3px}
+.modes{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);display:flex;gap:4px;z-index:5;background:rgba(0,0,0,.55);padding:3px;border-radius:8px;border:1px solid #2a4a6a}
+.modes button{font:600 12px 'Noto Sans Thai',sans-serif;color:#b6c6de;background:transparent;border:1px solid transparent;border-radius:6px;padding:2px 9px;cursor:pointer}
+.modes button.on{background:#0e3a4a;border-color:var(--cy);color:#fff}
 .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .thumb{cursor:pointer;border-radius:8px;border:2px solid transparent;padding:0}
 .thumb.sel{border-color:var(--cy)}
@@ -111,6 +114,29 @@ svg text{font-family:'Noto Sans Thai',sans-serif}
 #banner .ack{margin-left:auto;font-size:13px;background:#00000055;padding:6px 12px;border-radius:8px;border:1px solid #ffb3c1}
 #foot{position:absolute;left:0;bottom:0;width:1920px;height:24px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:12px;color:var(--dim);background:#070e1a;border-top:1px solid var(--line)}
 #foot b{color:#9fb6d8;font-weight:600}
+.hero{margin-top:6px;border:1px solid #1f5a52;border-radius:10px;background:linear-gradient(180deg,rgba(16,64,58,.28),rgba(8,16,30,.6))}
+.hero .hh{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-bottom:1px solid #1b3d42;font-weight:700;font-size:14.5px;color:#a7f3d0}
+.hero .hh small{font-weight:400;font-size:11.5px;color:var(--dim);margin-left:6px}
+.pcal{font-size:12px;padding:1px 9px;border-radius:999px;background:#0b2a22;color:#6ee7b7;border:1px solid #14543f;font-weight:600}
+.pcal.bad{background:#3a0a18;color:#fda4b5;border-color:#9f1239;animation:fl 1s steps(2) infinite}
+.hero .hb{display:grid;grid-template-columns:416px 1fr;gap:10px;padding:6px 10px}
+.pr{display:grid;grid-template-columns:102px 138px 28px 50px 66px;gap:5px;align-items:center;font-size:12px;padding:3px 4px;border-radius:6px;cursor:pointer;line-height:1.25;white-space:nowrap}
+.pr.hd{color:var(--dim);font-size:11px;cursor:default}
+.pr:not(.hd):hover{background:rgba(255,255,255,.05)}
+.pr.sel{outline:1px solid var(--cy)}
+.pr.bad{background:rgba(244,63,94,.16);outline:1px solid #b4234a}
+.pr .zc{display:flex;gap:3px}.pr>span:first-child{overflow:hidden;text-overflow:ellipsis}.pr .zc i{font-style:normal;font-size:10.5px;padding:0 3px;border-radius:4px;background:#0a1a2c;border:1px solid #1f3454;min-width:31px;text-align:center}
+.pr .zc i.x{background:#4a0f20;border-color:#e11d48;color:#ffd1da}
+.pr .zc i.z{opacity:.35}
+.pr .s{font-size:11px;font-weight:600;border-radius:999px;text-align:center;padding:0 4px}
+.pr .s.ok{background:#0b2a22;color:#6ee7b7}.pr .s.hi{background:#c0153a;color:#fff;animation:fl 1s steps(2) infinite}.pr .s.lo{background:#1b2a50;color:#9db8ff}
+.thr input{width:48px;background:#08111f;border:1px solid #2a4472;color:#e7f0ff;border-radius:6px;font:600 12px 'Noto Sans Thai',sans-serif;padding:1px 4px;text-align:center}
+.zone{position:absolute;border:2px dashed #38e8c6;background:rgba(56,232,198,.06);pointer-events:none;transition:background .3s}
+.zone b{position:absolute;left:3px;bottom:2px;font:700 11.5px 'Noto Sans Thai',sans-serif;color:#021;background:#38e8c6;padding:0 5px;border-radius:3px}
+.zone.lo b{bottom:auto;top:2px}.zone.x{border-color:#ff3b5c;background:rgba(255,59,92,.14)}.zone.x b{background:#ff3b5c;color:#fff}
+.cam.thrbad{box-shadow:0 0 0 2px #ff3b5c,0 0 18px rgba(255,59,92,.6)}
+.cam .warn{position:absolute;left:50%;top:30px;transform:translateX(-50%);background:rgba(190,18,60,.92);color:#fff;font:700 14px 'Noto Sans Thai',sans-serif;padding:3px 14px;border-radius:8px;border:1px solid #ffb3c1;animation:fl 1s steps(2) infinite;white-space:nowrap}
+.cam .cnt.bad{border-color:#ff3b5c;color:#ffd1da;background:rgba(190,18,60,.8)}
 </style>
 </head>
 <body>
@@ -169,18 +195,28 @@ svg text{font-family:'Noto Sans Thai',sans-serif}
 
  <!-- CCTV -->
  <section class="panel" id="pCctv" style="left:628px;top:72px;width:740px;height:984px">
-  <div class="ph"><span class="ic">📹</span><h2>กล้องวงจรปิด · AI นับคน</h2><span class="tag"><i class="live"></i>ภาพตัวอย่างสร้างด้วย AI · ตรวจจับคนด้วย YOLOv8</span></div>
+  <div class="ph"><span class="ic">📹</span><h2>กล้องวงจรปิด · AI นับคน</h2><span class="tag"><i class="live"></i>ภาพตัวอย่างสร้างด้วย AI · ห้องเรียน = กล้อง Fisheye 360° · AI นับคนในพื้นที่</span></div>
   <div class="pb">
-   <div class="kpis" style="grid-template-columns:1.25fr 1fr 1fr 1fr;margin-bottom:8px">
-    <div class="k" style="border-color:#145d3a"><label>คนในอาคารตอนนี้ · AI นับจากกล้อง</label><b class="num c-gr" id="cTot">0<em>คน</em></b></div>
-    <div class="k"><label>กล้องออนไลน์</label><b class="num" id="cOn">0</b></div>
-    <div class="k"><label>กล้องออฟไลน์</label><b class="num c-rd" id="cOff">0</b></div>
-    <div class="k"><label>ยานพาหนะในโรงเรียน</label><b class="num c-am" id="cVeh">0<em>คัน</em></b></div>
+   <div class="kpis" style="grid-template-columns:1.5fr .8fr .8fr 1.3fr;margin-bottom:6px">
+    <div class="k" style="border-color:#145d3a"><label>คนในอาคารตอนนี้ · AI นับจากกล้อง</label><b class="num c-gr" id="cTot" style="font-size:25px">0<em>คน</em></b></div>
+    <div class="k"><label>กล้องออนไลน์</label><b class="num" id="cOn" style="font-size:25px">0</b></div>
+    <div class="k"><label>กล้องออฟไลน์</label><b class="num c-rd" id="cOff" style="font-size:25px">0</b></div>
+    <div class="k" id="cAlK"><label>แจ้งเตือนเกณฑ์จำนวนคน</label><b class="num" id="cAl" style="font-size:25px">0<em>ห้อง</em></b></div>
    </div>
-   <div class="chips" id="zones" style="margin-bottom:8px;flex-wrap:nowrap"></div>
+   <div class="chips" id="zones" style="margin-bottom:6px;flex-wrap:nowrap"></div>
    <div id="feat" style="height:402px;border-radius:8px"></div>
-   <div class="thumbs" id="thumbs" style="margin-top:8px"></div>
-   <div class="floorbars" id="floorBars" style="margin-top:8px"></div>
+   <div class="thumbs" id="thumbs" style="margin-top:6px"></div>
+   <div class="hero">
+    <div class="hh"><span>👥 People Counting in Area <small>นับคนตามพื้นที่ · สูงสุด 4 โซนต่อกล้อง · ตั้งเกณฑ์ min / max ได้</small></span><span id="pcAl" class="pcal"></span></div>
+    <div class="hb">
+     <div id="pcList"></div>
+     <div class="side">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--dim)"><span>แนวโน้มจำนวนคนในอาคารวันนี้</span><span id="pcPeak"></span></div>
+      <canvas id="cTrend" width="520" height="230" style="height:115px"></canvas>
+      <div id="pcEdit"></div>
+     </div>
+    </div>
+   </div>
   </div>
  </section>
 
@@ -225,7 +261,7 @@ svg text{font-family:'Noto Sans Thai',sans-serif}
 
  <div id="foot"><span><b>ข้อมูลทั้งหมดเป็นข้อมูลตัวอย่าง (SAMPLE DATA)</b> · ภาพกล้องวงจรปิดสร้างด้วย AI เพื่อการสาธิต ไม่ใช่บุคคลจริง · กรอบตรวจจับคนโดย YOLOv8 (AGPL-3.0)</span><span>อัปเดตข้อมูลทุก 3 วินาที · <b>Powered by Amorn Vision</b></span></div>
 </div>
-<script src="assets/detections.js"></script>
-<script src="app.js"></script>
+<script src="assets/detections.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

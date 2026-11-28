@@ -7,9 +7,14 @@
 
 พารามิเตอร์ URL: `?t=13:20` ตั้งเวลาจำลอง · `?alarm=1` จำลองแจ้งเหตุเพลิงไหม้ · `?zone=f2&cam=CAM-204`
 
+## จุดเด่น: People Counting in Area (นับคนตามพื้นที่)
+- นับคนแบบเรียลไทม์รายห้อง และรายโซน (สูงสุด 4 โซนต่อกล้อง) · รวมคนทั้งอาคาร · แนวโน้มรายวัน
+- ตั้งเกณฑ์ ต่ำสุด/สูงสุด ได้ต่อห้อง (บันทึกใน localStorage) · เกินเกณฑ์ → แจ้งเตือน (ตัวอย่าง: ห้อง 3/1 เกินสูงสุด)
+- กล้องห้องเรียนเป็นแบบ 360° Fisheye เพดาน สลับมุมมอง Fisheye / Panorama / 4-split ได้
+
 ## ภาพ CCTV ตัวอย่าง / Image credits
 ภาพ 7 ภาพใน `assets/` (classroom, canteen, corridor, gate, parking, library, entrance) **สร้างด้วย AI image generator** (Grok Bot / Cursor GenerateImage)
-เพื่อการสาธิตเท่านั้น — ไม่ใช่บุคคลหรือสถานที่จริง ไม่มีภาพจากบุคคลที่ระบุตัวตนได้ ไฟล์ `*_f.jpg` คือภาพกลับด้าน
+เพื่อการสาธิตเท่านั้น — ไม่ใช่บุคคลหรือสถานที่จริง ไม่มีภาพจากบุคคลที่ระบุตัวตนได้ ไฟล์ `*_f.jpg` คือภาพกลับด้าน · `fe*_fish/pano/quad.jpg` คือภาพ fisheye 360° (สร้างด้วย AI) และภาพ dewarp ที่คำนวณด้วย OpenCV (`tools/make_fisheye.py`)
 สไตล์ CCTV (เกรน, scanline, timestamp, vignette) ทำด้วย CSS.
 
 กรอบตรวจจับคน/ยานพาหนะ (`assets/detections.js`) ได้จากโมเดล **Ultralytics YOLOv8s** (AGPL-3.0) รันตอนเตรียมข้อมูล (`tools/detect.py`) แล้วนำพิกัดมาแสดงทับภาพ.

@@ -119,16 +119,16 @@ const CAMS=[
  {id:'CAM-101',n:'ทางเดิน ชั้น 1',z:'f1',img:'corridor'},
  {id:'CAM-102',n:'ห้องสมุด',z:'f1',img:'library'},
  {id:'CAM-103',n:'ทางเข้าอาคาร 1',z:'f1',img:'entrance'},
- {id:'CAM-104',n:'ห้อง 1/1',z:'f1',img:'classroom',zoom:1.12,cx:.5,cy:.55},
- {id:'CAM-201',n:'ห้อง 2/1',z:'f2',img:'classroom'},
- {id:'CAM-202',n:'ห้อง 2/2',z:'f2',img:'classroom',flip:1,zoom:1.1,cx:.5,cy:.55},
+ {id:'CAM-104',n:'ห้อง 1/1',z:'f1',fe:1},
+ {id:'CAM-201',n:'ห้อง 2/1',z:'f2',fe:2},
+ {id:'CAM-202',n:'ห้อง 2/2',z:'f2',fe:3},
  {id:'CAM-203',n:'ทางเดิน ชั้น 2',z:'f2',img:'corridor',flip:1},
- {id:'CAM-204',n:'ห้องวิทยาศาสตร์',z:'f2',img:'classroom',zoom:1.55,cx:.3,cy:.62},
- {id:'CAM-301',n:'ห้อง 3/1',z:'f3',img:'classroom',flip:1,zoom:1.4,cx:.72,cy:.55},
- {id:'CAM-302',n:'ห้องคอมพิวเตอร์',z:'f3',img:'classroom',off:1},
+ {id:'CAM-204',n:'ห้องวิทยาศาสตร์',z:'f2',fe:4},
+ {id:'CAM-301',n:'ห้อง 3/1',z:'f3',fe:5},
+ {id:'CAM-302',n:'ห้องคอมพิวเตอร์',z:'f3',fe:1,off:1},
  {id:'CAM-303',n:'ทางเดิน ชั้น 3',z:'f3',img:'corridor',zoom:1.3,cx:.4,cy:.62},
- {id:'CAM-401',n:'ห้อง 4/1',z:'f4',img:'classroom',zoom:1.3,cx:.62,cy:.6},
- {id:'CAM-402',n:'ห้องดนตรี',z:'f4',img:'classroom',flip:1,zoom:1.7,cx:.62,cy:.55},
+ {id:'CAM-401',n:'ห้อง 4/1',z:'f4',fe:6},
+ {id:'CAM-402',n:'ห้องดนตรี',z:'f4',fe:7},
  {id:'CAM-403',n:'ทางเดิน ชั้น 4',z:'f4',img:'corridor',zoom:1.15,cx:.55,cy:.55},
  {id:'CAM-501',n:'โรงอาหาร มุม A',z:'cn',img:'canteen'},
  {id:'CAM-502',n:'โรงอาหาร มุม B (เสริม)',z:'cn',img:'canteen',zoom:1.7,cx:.28,cy:.7,dup:1},
@@ -139,39 +139,61 @@ const CAMS=[
 const ZONES=[{id:'all',n:'ทั้งหมด'},{id:'f1',n:'อาคาร 1 ชั้น 1'},{id:'f2',n:'อาคาร 1 ชั้น 2'},{id:'f3',n:'อาคาร 1 ชั้น 3'},{id:'f4',n:'อาคาร 1 ชั้น 4'},{id:'cn',n:'โรงอาหาร'},{id:'out',n:'ประตูหน้า / ภายนอก'}];
 const hid={}; // img -> Set of hidden person indices
 const detFor=def=>{const base=window.DET[def.img]||[];return base.map(b=>def.flip?[b[0],+(1-b[1]-b[3]).toFixed(3),b[2],b[3],b[4],b[5]]:b)};
-CAMS.forEach(c=>{
+const FEZ=[['A',.219,0,.5,.5],['B',.5,0,.781,.5],['C',.219,.5,.5,1],['D',.5,.5,.781,1]];
+const ZDEF={'CAM-102':[['ชั้นหนังสือ',0,0,.5,1],['โต๊ะอ่านหนังสือ',.5,0,1,1]],'CAM-501':[['A',0,0,.5,.5],['B',.5,0,1,.5],['C',0,.5,.5,1],['D',.5,.5,1,1]],'CAM-502':[['ฝั่งซ้าย',0,0,.5,1],['ฝั่งขวา',.5,0,1,1]],'CAM-101':[['ทางเดิน',0,0,1,1]],'CAM-103':[['หน้าประตู',0,0,1,1]],'CAM-601':[['ประตู',.3,.3,.75,.9],['ถนน',0,.4,.3,1]]};
+const THR0=(c)=>c.fe?(c.id==='CAM-301'?{min:5,max:24,zmax:6}:{min:5,max:32,zmax:12}):c.id==='CAM-102'?{min:2,max:40,zmax:20}:c.id==='CAM-501'?{min:0,max:150,zmax:70}:c.id.match(/^CAM-(101|203|303|403)$/)?{min:0,max:12,zmax:12}:{min:0,max:30,zmax:30};
+let THR={};try{THR=JSON.parse(localStorage.getItem('sd-thr-v1')||'{}')}catch(e){}
+const thrOf=c=>Object.assign(THR0(c),THR[c.id]||{});
+const hasPC=c=>c.z!=='out'||c.id==='CAM-601';
+function zonesOf(c){return c.fe?FEZ:(ZDEF[c.id]||null)}
+function computeGeo(c){
+  if(c.fe){c.mode=c.mode||'fish';c.img='fe'+c.fe+'_'+c.mode;c.zoom=1;c.cx=.5;c.cy=.5}
   c.zoom=c.zoom||1;c.cx=c.cx||.5;c.cy=c.cy||.5;const hz=.5/c.zoom;c.cx=clamp(c.cx,hz,1-hz);c.cy=clamp(c.cy,hz,1-hz);
   const x0=c.cx-hz,y0=c.cy-hz;c.geo=[];
   detFor(c).forEach((b,i)=>{const [t,x,y,w,h,s]=b;const X1=(x-x0)*c.zoom,Y1=(y-y0)*c.zoom,X2=X1+w*c.zoom,Y2=Y1+h*c.zoom;
     const cx1=clamp(X1,0,1),cy1=clamp(Y1,0,1),cx2=clamp(X2,0,1),cy2=clamp(Y2,0,1);const a=(cx2-cx1)*(cy2-cy1),A=(X2-X1)*(Y2-Y1);
     if(A>0&&a/A>.6)c.geo.push({i,t,x:cx1,y:cy1,w:cx2-cx1,h:cy2-cy1,s});});
   c.key=c.img+(c.flip?'_f':'');hid[c.key]=hid[c.key]||new Set();
-});
-const camCount=c=>c.off?0:c.geo.filter(b=>b.t==='p'&&!hid[c.key].has(b.i)).length;
+  if(c.fe){c.cntKey='fe'+c.fe+'_fish';hid[c.cntKey]=hid[c.cntKey]||new Set();if(!c.fishGeo){c.fishGeo=(window.DET[c.cntKey]||[]).map((b,i)=>i)}}
+}
+CAMS.forEach(computeGeo);
+const camCount=c=>c.off?0:c.fe?c.fishGeo.filter(i=>!hid[c.cntKey].has(i)).length:c.geo.filter(b=>b.t==='p'&&!hid[c.key].has(b.i)).length;
+function zoneCounts(c){const zs=zonesOf(c);if(!zs||c.off)return null;
+  const src=c.fe?(window.DET[c.cntKey]||[]).map((b,i)=>({t:b[0],x:b[1],y:b[2],w:b[3],h:b[4],i})).filter(b=>!hid[c.cntKey].has(b.i)):c.geo.filter(b=>!hid[c.key].has(b.i));
+  return zs.slice(0,4).map(z=>src.filter(b=>b.t==='p'&&b.x+b.w/2>=z[1]&&b.x+b.w/2<z[3]&&b.y+b.h/2>=z[2]&&b.y+b.h/2<z[4]).length)}
+function roomSt(c){const n=camCount(c),t=thrOf(c);return {n,t,st:n>t.max?'hi':n<t.min?'lo':'ok'}}
 const camVeh=c=>c.off?0:c.geo.filter(b=>b.t==='v').length;
-let zone=QS.get('zone')||'all',featId=QS.get('cam')||'CAM-201',page=0,pausedUntil=0,featView=null,thumbViews=[];
+let zone=QS.get('zone')||'all',featId=QS.get('cam')||'CAM-301',page=0,pausedUntil=0,featView=null,thumbViews=[];
 const camById=id=>CAMS.find(c=>c.id===id);
+function thumbOf(c){const t=Object.assign({},c,{mode:'fish'});computeGeo(t);return t}
 function buildCam(el,c,small,W,H){
+  if(small&&c.fe&&c.mode!=='fish')c=thumbOf(c);el._key=c.key;
   el.className='cam'+(small?' small':'');el.style.width=W+'px';el.style.height=H+'px';el.innerHTML='';el._boxes=[];
   const mk=(cls,html)=>{const d=document.createElement('div');d.className=cls;if(html!=null)d.innerHTML=html;el.appendChild(d);return d};
   if(c.off){mk('nosig','<div><b>NO SIGNAL</b><span>ขาดการเชื่อมต่อ · '+c.id+'</span></div>');}
   else{
-    const im=document.createElement('img');im.className='src';im.src='assets/'+c.key+'.jpg';im.alt=c.n;
+    const im=document.createElement('img');im.className='src';im.src='assets/'+c.key+'.jpg?v=2';im.alt=c.n;
     im.style.width=(c.zoom*100)+'%';im.style.height=(c.zoom*100)+'%';im.style.left=(-(c.cx-.5/c.zoom)*c.zoom*100)+'%';im.style.top=(-(c.cy-.5/c.zoom)*c.zoom*100)+'%';el.appendChild(im);
     c.geo.forEach(b=>{const d=document.createElement('div');d.className='bx '+b.t;d.style.cssText=`left:${b.x*100}%;top:${b.y*100}%;width:${b.w*100}%;height:${b.h*100}%`;
-      if(!small)d.innerHTML='<span>'+(b.t==='p'?'คน':'ยานพาหนะ')+' '+Math.round(b.s*100)+'%</span>';el.appendChild(d);el._boxes.push([d,b])});
+      if(!small&&!(c.fe&&c.mode==='fish'))d.innerHTML='<span>'+(b.t==='p'?'คน':'ยานพาหนะ')+' '+Math.round(b.s*100)+'%</span>';el.appendChild(d);el._boxes.push([d,b])});
     mk('grain');mk('scan');mk('vig');
   }
   const f=small?'font-size:9px':'font-size:13px';
-  mk('ov tl','<span class="rec" '+(c.off?'style="background:#777;animation:none"':'')+'></span><b style="'+f+'">'+c.id+'</b>'+(small?'':' · '+c.n)).style.cssText+=f;
+  el._zones=[];
+  if(!small&&!c.off&&zonesOf(c)&&(!c.fe||c.mode==='fish')&&zonesOf(c).length>1)zonesOf(c).slice(0,4).forEach(z=>{const d=mk('zone','<b></b>');if(z[2]>=.5)d.classList.add('lo');d.style.cssText=`left:${z[1]*100}%;top:${z[2]*100}%;width:${(z[3]-z[1])*100}%;height:${(z[4]-z[2])*100}%`;d._n=z[0];el._zones.push(d)});
+  if(!small&&!c.off){el._warn=mk('warn');el._warn.style.display='none'}
+  mk('ov tl','<span class="rec" '+(c.off?'style="background:#777;animation:none"':'')+'></span><b style="'+f+'">'+c.id+'</b>'+(small?(c.fe?' 360°':''):' · '+c.n+(c.fe?' · 360° Fisheye':''))).style.cssText+=f;
   if(!c.off){const t=mk('ov bl ts');t.style.cssText+=small?'font-size:8.5px':'font-size:13px';t.textContent=dateISO()+' '+hms(simH());}
   const cnt=mk('cnt');cnt.dataset.c='1';if(!c.off){} else cnt.style.display='none';
   el._cam=c;updCam(el);
 }
 function updCam(el){
   const c=el._cam;if(!c||c.off)return;const small=el.classList.contains('small');
-  el._boxes.forEach(([d,b])=>{const h=b.t==='p'&&hid[c.key].has(b.i);d.style.opacity=h?0:1;if(!small&&!h)d.style.transform=`translate(${R(-2.5,2.5).toFixed(1)}px,${R(-1.5,1.5).toFixed(1)}px)`});
-  const n=camCount(c),v=camVeh(c);el.querySelector('.cnt').innerHTML='👤 '+n+(v?' · 🚗 '+v:'');
+  el._boxes.forEach(([d,b])=>{const h=b.t==='p'&&hid[el._key].has(b.i);d.style.opacity=h?0:1;if(!small&&!h)d.style.transform=`translate(${R(-2.5,2.5).toFixed(1)}px,${R(-1.5,1.5).toFixed(1)}px)`});
+  const n=camCount(c),v=camVeh(c);const cn=el.querySelector('.cnt');cn.innerHTML='👤 '+n+(v?' · 🚗 '+v:'');
+  const rs=roomSt(c);cn.classList.toggle('bad',rs.st==='hi');el.classList.toggle('thrbad',rs.st==='hi'&&!small);
+  if(el._warn){el._warn.style.display=rs.st==='hi'?'':'none';el._warn.textContent='⚠ จำนวนคนเกินเกณฑ์สูงสุด '+rs.n+' / '+rs.t.max+' คน'}
+  if(el._zones&&el._zones.length){const zc=zoneCounts(c)||[];el._zones.forEach((d,i)=>{const x=zc[i]>thrOf(c).zmax;d.classList.toggle('x',x);d.firstChild.textContent=(d._n.length<3?'โซน ':'')+d._n+' · '+zc[i]+' / '+thrOf(c).zmax})}
   if(!small){let br=el.querySelector('.br');if(!br){br=document.createElement('div');br.className='ov br';el.appendChild(br)}br.style.fontSize='12px';br.textContent='AI: นับคน '+n+(v?' / ยานพาหนะ '+v:'')+' · '+c.n}
 }
 const zoneCams=()=>zone==='all'?CAMS:CAMS.filter(c=>c.z===zone);
@@ -179,24 +201,63 @@ function renderZones(){
   $('#zones').innerHTML=ZONES.map(z=>{const l=z.id==='all'?CAMS:CAMS.filter(c=>c.z===z.id);const p=l.filter(c=>!c.off).reduce((s,c)=>s+camCount(c),0);return `<button class="chip ${z.id===zone?'on':''}" data-z="${z.id}">${z.n}</button>`}).join('');
   $$('#zones .chip').forEach(b=>b.onclick=()=>{zone=b.dataset.z;page=0;const l=zoneCams();if(!l.find(c=>c.id===featId))featId=(l.find(c=>!c.off)||l[0]).id;pausedUntil=Date.now()+40000;renderZones();renderThumbs();renderFeat()});
 }
-function renderFeat(){const c=camById(featId);const el=$('#feat');buildCam(el,c,false,716,402);featView=el;thumbViews.forEach(t=>t.el.parentElement.classList.toggle('sel',t.cam.id===featId))}
+function renderFeat(){const c=camById(featId);const el=$('#feat');buildCam(el,c,false,716,402);featView=el;renderEdit();
+  if(c.fe&&!c.off){const m=document.createElement('div');m.className='modes';m.innerHTML=[['fish','⭕ Fisheye'],['pano','↔ Panorama'],['quad','▦ 4-split']].map(([k,t])=>`<button class="${c.mode===k?'on':''}" data-m="${k}">${t}</button>`).join('');
+    m.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();c.mode=b.dataset.m;computeGeo(c);pausedUntil=Date.now()+40000;renderFeat()});el.appendChild(m)}
+thumbViews.forEach(t=>t.el.parentElement.classList.toggle('sel',t.cam.id===featId))}
 function renderThumbs(){
-  const l=zoneCams();const per=8;const pages=Math.ceil(l.length/per);page=clamp(page,0,pages-1);const sl=l.slice(page*per,page*per+per);
+  const l=zoneCams();const per=4;const pages=Math.ceil(l.length/per);page=clamp(page,0,pages-1);const sl=l.slice(page*per,page*per+per);
   const th=$('#thumbs');th.innerHTML='';thumbViews=[];
   sl.forEach(c=>{const w=document.createElement('div');w.className='thumb'+(c.id===featId?' sel':'');const cm=document.createElement('div');w.appendChild(cm);
     const cap=document.createElement('div');cap.className='cap';cap.innerHTML=`<span>${c.n}</span><span class="${c.off?'off':''}">${c.off?'● ออฟไลน์':'● ออนไลน์'}</span>`;w.appendChild(cap);
-    buildCam(cm,c,true,174,98);w.onclick=()=>{featId=c.id;pausedUntil=Date.now()+40000;renderFeat()};th.appendChild(w);thumbViews.push({el:cm,cam:c})});
+    buildCam(cm,c,true,169,95);w.onclick=()=>{featId=c.id;pausedUntil=Date.now()+40000;renderFeat()};th.appendChild(w);thumbViews.push({el:cm,cam:c})});
   if(pages>1){const p=document.createElement('div');p.style.cssText='grid-column:1/-1;text-align:right;font-size:11px;color:var(--dim)';p.textContent='หน้า '+(page+1)+'/'+pages+' (สลับอัตโนมัติ)';th.appendChild(p)}
 }
 function patrol(){
   if(Date.now()<pausedUntil||alarm)return;const l=zoneCams().filter(c=>!c.off);if(!l.length)return;
   const i=l.findIndex(c=>c.id===featId);const nx=l[(i+1)%l.length];featId=nx.id;
-  if(zone==='all'){const idx=zoneCams().findIndex(c=>c.id===featId);const np=Math.floor(idx/8);if(np!==page){page=np;renderThumbs()}}
+  if(zone==='all'){const idx=zoneCams().findIndex(c=>c.id===featId);const np=Math.floor(idx/4);if(np!==page){page=np;renderThumbs()}}
   renderFeat();
 }
+function prof(h){return sstep(6.4,8,h)*(1-sstep(15.7,16.9,h))*(1+.1*Math.exp(-Math.pow((h-12.2)/.8,2)))+.02}
+function renderHero(indoor){
+  const rooms=CAMS.filter(c=>!c.off&&!c.dup&&hasPC(c)).map(c=>({c,r:roomSt(c)}));
+  const bad=rooms.filter(x=>x.r.st==='hi').length+rooms.filter(x=>x.r.st==='lo').length;
+  $('#cAl').innerHTML=bad+'<em>ห้อง</em>';$('#cAl').className='num '+(bad?'c-rd':'c-gr');$('#cAlK').style.borderColor=bad?'#9f1239':'';
+  const pa=$('#pcAl');pa.className='pcal'+(bad?' bad':'');pa.textContent=bad?'⚠ '+bad+' ห้องเกินเกณฑ์':'✓ ทุกห้องอยู่ในเกณฑ์';
+  let list=rooms.slice();if(zone!=='all')list=list.filter(x=>x.c.z===zone);
+  list.sort((p,q)=>(q.r.st!=='ok')-(p.r.st!=='ok')||q.r.n-p.r.n);
+  const hdr='<div class="pr hd"><span>ห้อง / พื้นที่</span><span>จำนวนรายโซน (สูงสุด 4)</span><span>รวม</span><span>เกณฑ์</span><span style="text-align:center">สถานะ</span></div>';
+  $('#pcList').innerHTML=hdr+list.slice(0,9).map(({c,r})=>{const zs=zonesOf(c),zc=zoneCounts(c);const zh=zs&&zs.length>1?zs.slice(0,4).map((z,i)=>`<i class="num ${zc[i]>thrOf(c).zmax?'x':''}">${(z[0].length<3?z[0]:'•')} ${zc[i]}</i>`).join(''):'<i class="z">—</i>';
+    const stt=r.st==='hi'?['hi','เกินเกณฑ์']:r.st==='lo'?['lo','ต่ำกว่าเกณฑ์']:['ok','ปกติ'];
+    return `<div class="pr ${r.st==='hi'?'bad':''} ${c.id===featId?'sel':''}" data-c="${c.id}"><span title="${c.n}">${c.n}</span><span class="zc">${zh}</span><b class="num" style="text-align:right">${r.n}</b><span class="num" style="color:var(--dim)">${r.t.min}–${r.t.max}</span><span class="s ${stt[0]}">${stt[1]}</span></div>`}).join('')+(list.length>9?`<div style="font-size:11px;color:var(--dim);padding:1px 4px">+ อีก ${list.length-9} ห้อง (เลือกโซนเพื่อดูทั้งหมด)</div>`:'');
+  $$('#pcList .pr[data-c]').forEach(e=>e.onclick=()=>{const c=camById(e.dataset.c);if(zone!=='all'&&c.z!==zone)zone=c.z;featId=c.id;pausedUntil=Date.now()+40000;page=0;renderZones();renderThumbs();renderFeat()});
+  drawTrend(indoor);
+}
+function drawTrend(indoor){
+  const hN=simH();const {x,w,h}=hiDPI($('#cTrend'));const L=30,Rr=6,Tp=8,B=16,pw=w-L-Rr,ph=h-Tp-B;const X=t=>L+(t-6)/12*pw;
+  const K=prof(hN)>.3?indoor/prof(hN):300;const Y=v=>Tp+ph-v/(Math.ceil(K*1.25/50)*50)*ph;const YM=Math.ceil(K*1.25/50)*50;
+  x.font='10px "Noto Sans Thai",sans-serif';x.fillStyle='#6f84a6';x.strokeStyle='#17263e';x.lineWidth=1;
+  for(let v=0;v<=YM;v+=YM/2){x.beginPath();x.moveTo(L,Y(v));x.lineTo(w-Rr,Y(v));x.stroke();x.textAlign='right';x.fillText(Math.round(v),L-4,Y(v)+3)}
+  x.textAlign='center';for(let t=6;t<=18;t+=3)x.fillText(pad(t)+':00',X(t),h-3);
+  const f=t=>K*prof(t)*(1+.02*Math.sin(t*9));
+  const path=(a0,b0)=>{x.beginPath();for(let t=a0;t<=b0+1e-9;t+=.1){t===a0?x.moveTo(X(t),Y(f(t))):x.lineTo(X(t),Y(f(t)))}};
+  const hn=clamp(hN,6,18);x.setLineDash([3,3]);x.strokeStyle='rgba(56,232,198,.4)';x.lineWidth=1.5;path(hn,18);x.stroke();x.setLineDash([]);
+  path(6,hn);x.lineTo(X(hn),Y(0));x.lineTo(X(6),Y(0));x.closePath();const g=x.createLinearGradient(0,Tp,0,Tp+ph);g.addColorStop(0,'rgba(56,232,198,.5)');g.addColorStop(1,'rgba(56,232,198,.03)');x.fillStyle=g;x.fill();
+  x.strokeStyle='#38e8c6';x.lineWidth=2;path(6,hn);x.stroke();
+  x.fillStyle='#fff';x.beginPath();x.arc(X(hn),Y(indoor),3.5,0,7);x.fill();
+  let pk=0,pt=6;for(let t=6;t<=hn;t+=.1){if(f(t)>pk){pk=f(t);pt=t}}
+  $('#pcPeak').textContent='สูงสุด '+Math.round(Math.max(pk,indoor))+' คน @'+hms(pt).slice(0,5);
+}
+function renderEdit(){const c=camById(featId);const t=thrOf(c);const el=$('#pcEdit');
+  if(c.off||!hasPC(c)){el.innerHTML='';return}
+  el.innerHTML=`<div class="thr" style="margin-top:4px;border-top:1px solid #1b3d42;padding-top:5px;font-size:12px"><div style="color:var(--dim);margin-bottom:3px">⚙ ตั้งเกณฑ์จำนวนคน · <b style="color:#dbe7f7">${c.n}</b></div>
+   <span style="color:#7aa7ff">ต่ำสุด</span> <input id="thMin" type="number" min="0" value="${t.min}"> &nbsp; <span style="color:#ff8da3">สูงสุด</span> <input id="thMax" type="number" min="1" value="${t.max}"> <span style="color:var(--dim);font-size:11px"> คน</span></div>`;
+  const sv=()=>{THR[c.id]={min:+$('#thMin').value||0,max:+$('#thMax').value||1};try{localStorage.setItem('sd-thr-v1',JSON.stringify(THR))}catch(e){}cctvTick()};
+  $('#thMin').oninput=sv;$('#thMax').oninput=sv}
 function cctvTick(){
-  Object.keys(hid).forEach(k=>{const n=(window.DET[k.replace('_f','')]||[]).filter(b=>b[0]==='p').length;if(n<4)return;
-    if(Math.random()<.55){const idx=RI(0,(window.DET[k.replace('_f','')]||[]).length-1);const b=(window.DET[k.replace('_f','')]||[])[idx];if(!b||b[0]!=='p')return;
+  Object.keys(hid).forEach(k=>{const n=(window.DET[k.replace(/_f$/,'')]||[]).filter(b=>b[0]==='p').length;if(n<4)return;
+    if(Math.random()<.55){const idx=RI(0,(window.DET[k.replace(/_f$/,'')]||[]).length-1);const b=(window.DET[k.replace(/_f$/,'')]||[])[idx];if(!b||b[0]!=='p')return;
       if(hid[k].has(idx))hid[k].delete(idx);else if(hid[k].size<Math.max(1,Math.round(n*.07)))hid[k].add(idx)}});
   if(featView)updCam(featView);thumbViews.forEach(t=>updCam(t.el));
   const on=CAMS.filter(c=>!c.off).length;$('#cOn').innerHTML=on+'<em style="font-size:14px;color:var(--dim)"> /'+CAMS.length+'</em>';$('#cOff').textContent=CAMS.length-on;
@@ -204,9 +265,8 @@ function cctvTick(){
   const cnt=z=>CAMS.filter(c=>c.z===z&&!c.dup).reduce((s,c)=>s+camCount(c),0);
   const rows=zs.map(([z,n])=>[z,n,cnt(z)]);const indoor=rows.filter(r=>r[0]!=='out').reduce((s,r)=>s+r[2],0);
   window.__floorCount=Object.fromEntries(rows.map(r=>[r[0],r[2]]));
-  $('#cTot').innerHTML=indoor+'<em>คน</em>';$('#cVeh').innerHTML=CAMS.reduce((s,c)=>s+(c.z==='out'?camVeh(c):0),0)+'<em>คัน</em>';
-  const mx=Math.max(...rows.map(r=>r[2]),1);
-  $('#floorBars').innerHTML='<div style="font-size:12px;color:var(--dim);margin-bottom:2px">จำนวนคนรายโซน (AI นับจากกล้อง) · รวมในอาคาร <b class="c-gr num">'+indoor+'</b> คน</div>'+'<div class="g">'+rows.map(r=>`<div class="row"><span>${r[1]}</span><div class="bar"><i style="width:${r[2]/mx*100}%${r[0]==='out'?';background:linear-gradient(90deg,#d97706,#fbbf24)':''}"></i></div><b class="num" style="text-align:right">${r[2]}</b></div>`).join('')+'</div>';
+  $('#cTot').innerHTML=indoor+'<em>คน</em>';
+  window.__indoor=indoor;renderHero(indoor);
   renderZones();
 }
 
@@ -308,7 +368,7 @@ function accTick(){
 /* ---------- health + weather ---------- */
 function health(){
   const off=CAMS.filter(c=>c.off).length,ft=DEV.filter(d=>d.st==='fault').length,apo=APS.filter(a=>a.off).length,fa=DEV.some(d=>d.st==='alarm');
-  const items=off+ft+apo;const H=$('#health');H.className=fa?'alarm':'';
+  const items=off+ft+apo+CAMS.filter(c=>!c.off&&!c.dup&&hasPC(c)&&roomSt(c).st==='hi').length;const H=$('#health');H.className=fa?'alarm':'';
   const sub=[['solar',0],['cctv',off?1:0],['net',apo?1:0],['fire',fa?2:ft?1:0],['acc',0]];
   $('#hSubs').innerHTML=sub.map(s=>`<i title="${s[0]}" style="background:${s[1]===2?'#f43f5e':s[1]===1?'#fbbf24':'#34d399'}"></i>`).join('');
   $('#hT').textContent=fa?'แจ้งเหตุเพลิงไหม้!':'ระบบโดยรวม: ปกติ '+(100-items*1.2).toFixed(0)+'%';
@@ -317,6 +377,7 @@ function health(){
 function wxTick(){const t=31.5+1.2*Math.sin(Date.now()/60000)+R(-.1,.1);$('#wxT').textContent=t.toFixed(1)+'°C';$('#wxS').textContent='มีเมฆบางส่วน · ชื้น '+RI(63,68)+'%';const p=RI(20,25);const e=$('#wxP');e.textContent=p;e.className='num c-gr'}
 
 /* ---------- boot ---------- */
+if(QS.get('mode')){const mm=QS.get('mode');CAMS.forEach(c=>{if(c.fe){c.mode=mm;computeGeo(c)}})}
 seed();renderNetFloors();renderAps();solarTick();netTick();cctvTick();renderThumbs();renderFeat();renderFire();renderAcc();health();wxTick();clock();
 if(QS.get('alarm'))setAlarm(true);
 if(QS.get('dbg'))setTimeout(()=>{const t=$$('.panel').map(p=>p.id+':'+p.scrollHeight+'/'+p.clientHeight).join(' ')+' top:'+$('#top').scrollWidth+'/'+$('#top').clientWidth+' zones:'+$('#zones').scrollWidth+'/'+$('#zones').clientWidth;document.body.insertAdjacentHTML('beforeend','<pre id=dbgout>'+t+'</pre>')},500);
