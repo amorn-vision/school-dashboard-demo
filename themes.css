@@ -1,0 +1,187 @@
+/* Theme tokens. Default = control room (already in :root). */
+:root, html[data-theme="control"]{
+  --bg:#060b14; --panel:#0b1424; --panel2:#101c31; --line:#1b2c48; --txt:#dbe7f7; --dim:#7f93b2;
+  --cy:#22d3ee; --gr:#34d399; --am:#fbbf24; --rd:#f43f5e; --bl:#60a5fa; --pu:#a78bfa;
+  --sky:#0b1424; --stage-glow:#0f2038;
+  --top-bg:linear-gradient(180deg,#0e1b30,#0a1424);
+  --ph-bg:rgba(20,36,64,.55);
+  --kpi-bg:rgba(8,16,30,.7);
+  --chip-bg:#0a1426; --chip-fg:#b6c6de; --chip-on-bg:#0e3a4a; --chip-on-fg:#e7fbff;
+  --health-ok-bg:#0b2a22; --health-ok-line:#14543f; --health-ok-sub:#8fd8bd;
+  --health-warn-bg:#2b2108; --health-warn-line:#7a5a10; --health-warn-sub:#e7c56a;
+  --health-alarm-bg:#3a0a18; --health-alarm-line:#9f1239;
+  --badge-bg:#3b2a05; --badge-line:#8a6414; --badge-fg:#fcd34d;
+  --wx-bg:var(--panel);
+  --foot-bg:#070e1a;
+  --plan-bg:#08111f; --plan-room:#0e1d36; --plan-room-line:#2a4472; --plan-corr:#0b1a30; --plan-corr-line:#1d3358; --plan-label:#9db4d6; --plan-muted:#566d92;
+  --chart-grid:#17263e; --chart-label:#6f84a6;
+  --hero-line:#1f5a52; --hero-bg:linear-gradient(180deg,rgba(16,64,58,.28),rgba(8,16,30,.6)); --hero-title:#a7f3d0;
+  --bar-bg:#0a1426; --bar-line:#17263e;
+  --info:#b6c6de;
+  --hemi-sky:#fff4e6; --hemi-gnd:#6a7a58; --amb-i:.55; --fill-i:.35; --fill:#cfe4ff;
+  --arc:#fbbf24; --sun:#ffb300; --north:#60a5fa;
+  --logo-fg:#04101f;
+}
+/* 2. Light corporate */
+html[data-theme="corporate"]{
+  --bg:#e8eef4; --panel:#ffffff; --panel2:#f4f7fb; --line:#c9d4e3; --txt:#1a2b3c; --dim:#5b6e82;
+  --cy:#0277a8; --gr:#0f9f6e; --am:#c47a00; --rd:#c81e3a; --bl:#1d6fd1; --pu:#6d4ac8;
+  --sky:#d8e6f4; --stage-glow:#f7fbff;
+  --top-bg:linear-gradient(180deg,#f8fbff,#e8eef6);
+  --ph-bg:rgba(232,240,250,.92);
+  --kpi-bg:#ffffff;
+  --chip-bg:#fff; --chip-fg:#345; --chip-on-bg:#d7eff8; --chip-on-fg:#0a3d4e; --chip-on-line:var(--cy);
+  --health-ok-bg:#e6f7ef; --health-ok-line:#8fd0b0; --health-ok-sub:#1a7a54;
+  --health-warn-bg:#fff4d8; --health-warn-line:#e0b44a; --health-warn-sub:#8a5a00;
+  --health-alarm-bg:#fde8ee; --health-alarm-line:#e0899c;
+  --badge-bg:#fff6dd; --badge-line:#d7b15a; --badge-fg:#7a5300;
+  --wx-bg:#fff; --foot-bg:#e4ebf3;
+  --plan-bg:#eef3f8; --plan-room:#ffffff; --plan-room-line:#9eb0c4; --plan-corr:#e4ebf3; --plan-corr-line:#b7c4d3; --plan-label:#3a4d60; --plan-muted:#6a7d90;
+  --chart-grid:#d4deea; --chart-label:#4e6276;
+  --hero-line:#9fd0c6; --hero-bg:linear-gradient(180deg,#f2fbf8,#ffffff); --hero-title:#0b6b52;
+  --bar-bg:#e8eef4; --bar-line:#c9d4e3;
+  --info:#3a4d60;
+  --hemi-sky:#f4f8fc; --hemi-gnd:#8eab72; --amb-i:.95; --fill-i:.7; --fill:#ffffff;
+  --arc:#c47a00; --sun:#e09100; --north:#1d6fd1;
+  --logo-fg:#fff;
+}
+/* 3. Glassmorphism + gradient */
+html[data-theme="glass"]{
+  --bg:#1a1038; --panel:rgba(24,18,56,.55); --panel2:rgba(48,28,90,.45); --line:rgba(190,170,255,.28); --txt:#f4efff; --dim:#c4b6e6;
+  --cy:#7ceeff; --gr:#5dffc0; --am:#ffd56a; --rd:#ff6b9d; --bl:#8ab8ff; --pu:#d4a6ff;
+  --sky:#24144c; --stage-glow:#6a3ec8;
+  --top-bg:linear-gradient(90deg,rgba(80,40,160,.55),rgba(20,80,160,.45));
+  --ph-bg:rgba(255,255,255,.08);
+  --kpi-bg:rgba(255,255,255,.08);
+  --chip-bg:rgba(255,255,255,.07); --chip-fg:#e8deff; --chip-on-bg:rgba(124,238,255,.18); --chip-on-fg:#fff; --chip-on-line:#7ceeff;
+  --health-ok-bg:rgba(40,120,90,.35); --health-ok-line:#5dffc0; --health-ok-sub:#b6ffe4;
+  --health-warn-bg:rgba(120,90,20,.4); --health-warn-line:#ffd56a; --health-warn-sub:#ffe9a8;
+  --health-alarm-bg:rgba(140,30,70,.45); --health-alarm-line:#ff6b9d;
+  --badge-bg:rgba(80,40,10,.5); --badge-line:#ffd56a; --badge-fg:#ffe9a8;
+  --wx-bg:rgba(255,255,255,.08); --foot-bg:rgba(12,8,30,.7);
+  --plan-bg:rgba(16,8,40,.55); --plan-room:rgba(80,50,140,.4); --plan-room-line:rgba(200,180,255,.35); --plan-corr:rgba(40,20,80,.5); --plan-corr-line:rgba(180,160,255,.3); --plan-label:#efe8ff; --plan-muted:#b8a8e0;
+  --chart-grid:rgba(200,180,255,.2); --chart-label:#c4b6e6;
+  --hero-line:rgba(93,255,192,.35); --hero-bg:linear-gradient(180deg,rgba(60,30,120,.4),rgba(20,16,50,.4)); --hero-title:#b6ffe4;
+  --bar-bg:rgba(255,255,255,.08); --bar-line:rgba(190,170,255,.28);
+  --info:#e8deff;
+  --hemi-sky:#e8d9ff; --hemi-gnd:#6a5a9a; --amb-i:.7; --fill-i:.55; --fill:#d4c0ff;
+  --arc:#ffd56a; --sun:#ffcc66; --north:#7ceeff;
+  --logo-fg:#1a1038;
+}
+/* 4. School-friendly pastel */
+html[data-theme="school"]{
+  --bg:#fff6e8; --panel:#fffdf8; --panel2:#fff1d6; --line:#f0c98a; --txt:#3a2a16; --dim:#8a6a3a;
+  --cy:#1a8f8a; --gr:#3a9a3a; --am:#e08a00; --rd:#d4453a; --bl:#3a6fc0; --pu:#9a4ea0;
+  --sky:#ffe7b8; --stage-glow:#ffe9c4;
+  --top-bg:linear-gradient(180deg,#ffe08a,#ffd56a);
+  --ph-bg:#ffe9b8;
+  --kpi-bg:#fffdf8;
+  --chip-bg:#fff; --chip-fg:#5a3c14; --chip-on-bg:#c8f0c8; --chip-on-fg:#1a5a1a; --chip-on-line:#3a9a3a;
+  --health-ok-bg:#e4f6e4; --health-ok-line:#8ad08a; --health-ok-sub:#2a6a2a;
+  --health-warn-bg:#fff0cc; --health-warn-line:#e0b44a; --health-warn-sub:#8a5a00;
+  --health-alarm-bg:#ffe0dc; --health-alarm-line:#e09088;
+  --badge-bg:#fff4d0; --badge-line:#e0b44a; --badge-fg:#7a4a00;
+  --wx-bg:#fffdf8; --foot-bg:#ffe7b8;
+  --plan-bg:#fff8ea; --plan-room:#fffdf8; --plan-room-line:#e0b878; --plan-corr:#f8e8c4; --plan-corr-line:#e0c48a; --plan-label:#5a3c14; --plan-muted:#8a6a3a;
+  --chart-grid:#f0d8a8; --chart-label:#6a5020;
+  --hero-line:#b4dca0; --hero-bg:linear-gradient(180deg,#eefae4,#fffdf8); --hero-title:#2a6a2a;
+  --bar-bg:#fff1d6; --bar-line:#f0c98a;
+  --info:#5a3c14;
+  --hemi-sky:#fff4d8; --hemi-gnd:#8fbc6a; --amb-i:1; --fill-i:.75; --fill:#ffffff;
+  --arc:#e08a00; --sun:#f0a000; --north:#3a6fc0;
+  --logo-fg:#fff;
+}
+/* 5. High-contrast neon / cyber */
+html[data-theme="neon"]{
+  --bg:#050308; --panel:#0a0610; --panel2:#14081c; --line:#3cff9a; --txt:#eafff4; --dim:#7aeeaa;
+  --cy:#00f0ff; --gr:#3cff9a; --am:#ffe14d; --rd:#ff2d6a; --bl:#4da2ff; --pu:#d14bff;
+  --sky:#050308; --stage-glow:#0a2818;
+  --top-bg:linear-gradient(180deg,#05140c,#050308);
+  --ph-bg:rgba(0,255,140,.08);
+  --kpi-bg:#000;
+  --chip-bg:#000; --chip-fg:#9affc4; --chip-on-bg:#032; --chip-on-fg:#3cff9a; --chip-on-line:#3cff9a;
+  --health-ok-bg:#021a10; --health-ok-line:#3cff9a; --health-ok-sub:#9affc4;
+  --health-warn-bg:#1a1600; --health-warn-line:#ffe14d; --health-warn-sub:#ffe14d;
+  --health-alarm-bg:#1a0010; --health-alarm-line:#ff2d6a;
+  --badge-bg:#1a1400; --badge-line:#ffe14d; --badge-fg:#ffe14d;
+  --wx-bg:#000; --foot-bg:#000;
+  --plan-bg:#000; --plan-room:#08140e; --plan-room-line:#1a5a38; --plan-corr:#050a08; --plan-corr-line:#143; --plan-label:#9affc4; --plan-muted:#3a8a5a;
+  --chart-grid:#0e2a1a; --chart-label:#7aeeaa;
+  --hero-line:#3cff9a; --hero-bg:linear-gradient(180deg,#021a10,#000); --hero-title:#3cff9a;
+  --bar-bg:#000; --bar-line:#1a5a38;
+  --info:#9affc4;
+  --hemi-sky:#c8ffe0; --hemi-gnd:#0a2010; --amb-i:.4; --fill-i:.25; --fill:#3cff9a;
+  --arc:#ffe14d; --sun:#ffe14d; --north:#00f0ff;
+  --logo-fg:#050308;
+}
+
+/* Shared mappings that consume tokens */
+#stage{background:radial-gradient(1200px 700px at 50% -10%,var(--stage-glow) 0,var(--bg) 60%)}
+#top{background:var(--top-bg);border-bottom-color:var(--line)}
+#top h1 small,#clock span{color:var(--dim)}
+.demo-badge{background:var(--badge-bg);border-color:var(--badge-line);color:var(--badge-fg)}
+#wx{background:var(--wx-bg);border-color:var(--line)}
+#health{border-color:var(--health-ok-line);background:var(--health-ok-bg)}
+#health span{color:var(--health-ok-sub)}
+#health.warn{border-color:var(--health-warn-line);background:var(--health-warn-bg)}
+#health.warn span{color:var(--health-warn-sub)}
+#health.alarm{border-color:var(--health-alarm-line);background:var(--health-alarm-bg)}
+.ph{background:var(--ph-bg);border-bottom-color:var(--line)}
+.k{background:var(--kpi-bg)}
+.chip{background:var(--chip-bg);color:var(--chip-fg);border-color:var(--line)}
+.chip.on{background:var(--chip-on-bg);border-color:var(--chip-on-line,var(--cy));color:var(--chip-on-fg)}
+#foot{background:var(--foot-bg);border-top-color:var(--line);color:var(--dim)}
+#foot b{color:var(--txt)}
+.hero{border-color:var(--hero-line);background:var(--hero-bg)}
+.hero .hh{border-bottom-color:var(--hero-line);color:var(--hero-title)}
+.bar,.aps .ap{background:var(--kpi-bg);border-color:var(--line)}
+.bar{background:var(--bar-bg);border-color:var(--bar-line)}
+#fInfo{color:var(--info)}
+#plan{background:var(--plan-bg)!important;border-color:var(--line)}
+.logrow{border-bottom-color:var(--line)}
+.thr input{background:var(--kpi-bg);border-color:var(--line);color:var(--txt)}
+html[data-theme="corporate"] #top .logo,html[data-theme="school"] #top .logo{background:linear-gradient(135deg,#0277a8,#1d6fd1);color:var(--logo-fg)}
+html[data-theme="corporate"] #top h1,html[data-theme="school"] #top h1{color:var(--txt)}
+html[data-theme="glass"] .panel{background:linear-gradient(180deg,rgba(60,30,110,.55),rgba(20,14,48,.45));backdrop-filter:blur(14px);box-shadow:0 8px 32px rgba(40,10,80,.35)}
+html[data-theme="glass"] #stage{background:radial-gradient(1000px 700px at 15% -10%,#6a3ec8 0,transparent 50%),radial-gradient(900px 600px at 90% 110%,#1a6a9a 0,var(--bg) 55%)}
+html[data-theme="neon"] .panel{box-shadow:0 0 0 1px var(--line),0 0 18px rgba(60,255,154,.12)}
+html[data-theme="neon"] #top{box-shadow:0 0 16px rgba(60,255,154,.2)}
+html[data-theme="school"] .panel{box-shadow:0 4px 14px rgba(160,100,20,.12)}
+html[data-theme="corporate"] .panel{box-shadow:0 2px 10px rgba(20,40,70,.08)}
+
+/* theme picker */
+#themeWrap{position:relative}
+#themeBtn{font:600 13px 'Noto Sans Thai',sans-serif;color:var(--txt);background:var(--kpi-bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+#themeMenu{display:none;position:absolute;right:0;top:44px;z-index:80;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#themeWrap.open #themeMenu{display:block}
+#themeMenu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:600 13px 'Noto Sans Thai',sans-serif;color:var(--txt);background:transparent;border:0;border-radius:8px;padding:7px 8px;cursor:pointer}
+#themeMenu button:hover,#themeMenu button.on{background:var(--chip-on-bg)}
+#themeMenu i{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);flex:none}
+.viewSw{display:flex;gap:4px;background:var(--kpi-bg);border:1px solid var(--line);border-radius:8px;padding:2px}
+.viewSw button{font:600 12px 'Noto Sans Thai',sans-serif;color:var(--dim);background:transparent;border:0;border-radius:6px;padding:3px 9px;cursor:pointer}
+.viewSw button.on{background:var(--chip-on-bg);color:var(--chip-on-fg)}
+#solarBox{position:relative;height:200px}
+#solar3d{position:absolute;inset:0;display:none;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--sky)}
+#solar3dHud{position:absolute;left:8px;bottom:6px;z-index:2;font-size:12px;color:var(--txt);background:rgba(0,0,0,.4);padding:2px 8px;border-radius:6px;pointer-events:none;max-width:95%}
+html[data-theme="corporate"] #solar3dHud,html[data-theme="school"] #solar3dHud{background:rgba(255,255,255,.78);color:var(--txt)}
+#cSolar.hidden,#solarLeg.hidden{display:none}
+#facpView{display:none;width:500px;height:236px;border-radius:10px;border:1px solid var(--line)}
+#facpView.on{display:block}
+#plan.hidden{display:none!important}
+#facpSt{font:700 12px 'Courier New',monospace}
+.aps{max-height:210px;overflow-y:auto;padding-right:2px}
+.aps::-webkit-scrollbar{width:6px}.aps::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+
+#fsBtn{font:600 13px "Noto Sans Thai",sans-serif;color:var(--txt);background:var(--kpi-bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+#fsBtn.on{border-color:var(--cy);color:var(--cy)}
+#featWrap{position:relative}
+.fsMini{position:absolute;right:8px;top:8px;z-index:6;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.45);color:#fff;cursor:pointer;font-size:14px;line-height:1;padding:0}
+html[data-theme="corporate"] .fsMini,html[data-theme="school"] .fsMini{background:rgba(255,255,255,.8);color:var(--txt)}
+#feat:fullscreen,#solar3d:fullscreen,#stage:fullscreen{
+  width:100vw!important;height:100vh!important;inset:0;border-radius:0;border:0;background:#000;max-width:none
+}
+#feat:fullscreen{position:fixed!important}
+#solar3d:fullscreen #solar3dHud{font-size:16px;padding:6px 14px}
+#facpView img.src{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none;left:0;top:0}
+
+.aps .ap{padding:2px 8px!important;margin-bottom:3px!important}

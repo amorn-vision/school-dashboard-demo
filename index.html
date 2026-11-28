@@ -138,6 +138,7 @@ svg text{font-family:'Noto Sans Thai',sans-serif}
 .cam .warn{position:absolute;left:50%;top:30px;transform:translateX(-50%);background:rgba(190,18,60,.92);color:#fff;font:700 14px 'Noto Sans Thai',sans-serif;padding:3px 14px;border-radius:8px;border:1px solid #ffb3c1;animation:fl 1s steps(2) infinite;white-space:nowrap}
 .cam .cnt.bad{border-color:#ff3b5c;color:#ffd1da;background:rgba(190,18,60,.8)}
 </style>
+ <link rel="stylesheet" href="themes.css?v=12">
 </head>
 <body>
 <div id="stage">
@@ -149,6 +150,11 @@ svg text{font-family:'Noto Sans Thai',sans-serif}
   <div class="sp"></div>
   <div id="wx"><div class="ic">⛅</div><div><b class="num" id="wxT">32°C</b><span id="wxS">มีเมฆบางส่วน · ชื้น 66%</span></div><div style="border-left:1px solid var(--line);padding-left:10px"><span>PM2.5</span><b class="num c-gr" id="wxP" style="font-size:18px">22</b></div></div>
   <div id="health"><div class="dot"></div><div><b id="hT">ระบบโดยรวม: ปกติ</b><span id="hS"></span></div><div class="subs" id="hSubs"></div></div>
+  <div id="themeWrap">
+  <button type="button" id="themeBtn" title="เลือกธีมแดชบอร์ด">🎨 ธีม</button>
+  <div id="themeMenu" role="menu"></div>
+ </div>
+  <button type="button" id="fsBtn" title="เต็มจอ (F)">⛶ เต็มจอ</button>
   <div id="clock"><b class="num" id="clkT">--:--:--</b><span id="clkD"></span></div>
  </div>
 
@@ -171,14 +177,26 @@ svg text{font-family:'Noto Sans Thai',sans-serif}
     <div class="k"><label>ประหยัดปีนี้ (฿)</label><b class="num c-gr" id="sSy" style="font-size:25px">0</b></div>
     <div class="k"><label>CO₂ ที่ลดได้ (วันนี้ / ปีนี้)</label><b class="num" id="sCo" style="font-size:20px;line-height:1.55">0</b></div>
    </div>
-   <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin:8px 2px 2px"><span>กราฟ 24 ชม.: <b class="c-am">■ ผลิต (PV)</b> &nbsp; <b class="c-cy">━ โหลดอาคาร</b></span><span>ค่าไฟ 4.5 ฿/หน่วย · CO₂ 0.5 kg/kWh</span></div>
-   <canvas id="cSolar" width="1152" height="400" style="height:200px"></canvas>
+   <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dim);margin:8px 2px 2px">
+    <span id="solarLeg">กราฟ 24 ชม.: <b class="c-am">■ ผลิต (PV)</b> &nbsp; <b class="c-cy">━ โหลดอาคาร</b></span>
+    <div style="display:flex;align-items:center;gap:10px">
+     <span>ค่าไฟ 4.5 ฿/หน่วย</span>
+     <div class="viewSw" id="solarView">
+      <button type="button" data-v="chart" class="on">กราฟ</button>
+      <button type="button" data-v="3d">โมเดล 3D</button>
+     </div>
+    </div>
+   </div>
+   <div id="solarBox">
+    <canvas id="cSolar" width="1152" height="400" style="height:200px"></canvas>
+    <div id="solar3d"><div id="solar3dHud"></div><button type="button" class="fsMini" id="solarFs" title="เต็มจอโมเดล 3D (เฉพาะแผงนี้)">⛶</button></div>
+   </div>
   </div>
  </section>
 
  <!-- NETWORK -->
  <section class="panel" id="pNet" style="left:16px;top:570px;width:600px;height:486px">
-  <div class="ph"><span class="ic">📡</span><h2>เครือข่าย · Network</h2><span class="tag"><i class="live"></i>ISP หลัก 1 Gbps + สำรอง 300 Mbps</span></div>
+  <div class="ph"><span class="ic">📡</span><h2>เครือข่าย · Network</h2><span class="tag"><i class="live"></i>ISP 1 Gbps · Access Point 25 จุด</span></div>
   <div class="pb">
    <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
     <div class="k"><label>Download</label><b class="num c-cy" id="nDn">0<em>Mbps</em></b></div>
@@ -204,7 +222,7 @@ svg text{font-family:'Noto Sans Thai',sans-serif}
     <div class="k" id="cAlK"><label>แจ้งเตือนเกณฑ์จำนวนคน</label><b class="num" id="cAl" style="font-size:25px">0<em>ห้อง</em></b></div>
    </div>
    <div class="chips" id="zones" style="margin-bottom:6px;flex-wrap:nowrap"></div>
-   <div id="feat" style="height:402px;border-radius:8px"></div>
+   <div id="featWrap"><div id="feat" style="height:402px;border-radius:8px"></div><button type="button" class="fsMini" id="featFs" title="เต็มจอกล้อง (เฉพาะภาพนี้)">⛶</button></div>
    <div class="thumbs" id="thumbs" style="margin-top:6px"></div>
    <div class="hero">
     <div class="hh"><span>👥 People Counting in Area <small>นับคนตามพื้นที่ · สูงสุด 4 โซนต่อกล้อง · ตั้งเกณฑ์ min / max ได้</small></span><span id="pcAl" class="pcal"></span></div>
@@ -229,15 +247,26 @@ svg text{font-family:'Noto Sans Thai',sans-serif}
     <div class="k"><label>ขัดข้อง</label><b class="num c-am" id="fFt">0</b></div>
     <div class="k"><label>แจ้งเหตุ</label><b class="num c-rd" id="fAl">0</b></div>
    </div>
-   <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 4px">
-    <div class="chips" id="fFloors"></div>
+   <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 4px;gap:8px">
+    <div class="viewSw" id="fireView">
+     <button type="button" data-v="plan" class="on">แผนผัง</button>
+     <button type="button" data-v="facp">กล้องตู้ควบคุม</button>
+    </div>
     <button class="fbtn" id="fBtn">🚨 จำลองเหตุเพลิงไหม้</button>
    </div>
-   <svg id="plan" viewBox="0 0 500 262" width="500" height="262" style="display:block;background:#08111f;border:1px solid var(--line);border-radius:10px"></svg>
+   <div class="chips" id="fFloors" style="margin-bottom:6px"></div>
+   <svg id="plan" viewBox="0 0 500 262" width="500" height="236" style="display:block;background:var(--plan-bg);border:1px solid var(--line);border-radius:10px"></svg>
+   <div id="facpView" class="cam">
+    <img id="facpImg" class="src" alt="ตู้ควบคุมแจ้งเหตุ FACP" src="assets/facp_normal.jpg">
+    <div class="grain"></div><div class="scan"></div><div class="vig"></div>
+    <div class="ov tl"><span class="rec"></span><b>CAM-FACP</b> · ตู้ควบคุมแจ้งเหตุ (FACP)</div>
+    <div class="ov bl ts"></div>
+    <div class="ov br" id="facpSt">SYSTEM NORMAL</div>
+   </div>
    <div style="display:flex;gap:12px;font-size:11.5px;color:var(--dim);margin-top:6px;flex-wrap:wrap;align-items:center">
     <span><b style="color:var(--gr)">●</b> ตรวจจับควัน</span><span><b style="color:var(--gr)">◆</b> ตรวจจับความร้อน</span><span><b style="color:var(--gr)">■</b> ปุ่มแจ้งเหตุ</span><span><b style="color:var(--am)">▲</b> ขัดข้อง</span><span><b style="color:var(--rd)">✹</b> แจ้งเหตุ</span>
    </div>
-   <div id="fInfo" style="margin-top:4px;font-size:12px;color:#b6c6de;min-height:32px"></div>
+   <div id="fInfo" style="margin-top:2px;font-size:12px;color:var(--info);min-height:22px"></div>
   </div>
  </section>
 
@@ -261,7 +290,9 @@ svg text{font-family:'Noto Sans Thai',sans-serif}
 
  <div id="foot"><span><b>ข้อมูลทั้งหมดเป็นข้อมูลตัวอย่าง (SAMPLE DATA)</b> · ภาพกล้องวงจรปิดสร้างด้วย AI เพื่อการสาธิต ไม่ใช่บุคคลจริง · กรอบตรวจจับคนโดย YOLOv8 (AGPL-3.0)</span><span>อัปเดตข้อมูลทุก 3 วินาที · <b>Powered by Amorn Vision</b></span></div>
 </div>
-<script src="assets/detections.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/OrbitControls.js":"./vendor/three/addons/OrbitControls.js","three/addons/GLTFLoader.js":"./vendor/three/addons/GLTFLoader.js"}}</script>
+<script src="assets/detections.js?v=12"></script>
+<script type="module" src="solar3d.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
